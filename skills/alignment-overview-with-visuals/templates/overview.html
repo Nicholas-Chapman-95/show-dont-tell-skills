@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}} — System Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style id="sdt-primitives">
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+
+      --accent: #c2410c;
+      --accent-bg: #fff7ed;
+      --accent-border: #ea580c;
+      --accent-solid: #c2410c;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-solid: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --on-solid: #ffffff;
+
+      --shadow-spot: 0 10px 28px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #293548;
+      --border-soft: #1f293a;
+
+      --accent: #f97316;
+      --accent-bg: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.55);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.5);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.5);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.5);
+      --shadow-spot: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease-out); }
+    ::view-transition-group(sdt-chrome), ::view-transition-group(sdt-dock) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--recessed); color: var(--ink); }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Razor-Thin Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 10px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .doc-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-nav { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; }
+    .nav-btn {
+      padding: 5px 11px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .slide-counter { min-width: 44px; text-align: center; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+
+    /* Top-Aligned Calm 2-Zone Shell (Quiet Chapter Rail Left | Spacious Stage Right) */
+    .shell {
+      max-width: 1240px; margin: 0 auto; padding: 30px 28px 84px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .shell { grid-template-columns: 1fr; gap: 20px; padding-top: 20px; } }
+
+    .chapter-rail { display: flex; flex-direction: column; gap: 6px; }
+    .rail-item {
+      width: 100%; text-align: left; border: 1px solid transparent;
+      border-radius: 9px; padding: 10px 13px;
+      background: transparent; color: var(--muted);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .rail-item:hover:not(.active) { background: var(--recessed); color: var(--ink); }
+    .rail-item.active {
+      background: var(--surface); border-color: var(--border); color: var(--ink); font-weight: 700;
+    }
+    .rail-num {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      background: var(--recessed); color: var(--muted);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .rail-item.active .rail-num { background: var(--chrome); color: #ffffff; }
+
+    #deck { min-width: 0; }
+    .slide { display: none; }
+    .slide.active { display: flex; flex-direction: column; gap: 16px; }
+    .slide-header { display: flex; flex-direction: column; gap: 5px; }
+    .slide-title { font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+    .slide-subtitle { font-size: 14px; color: var(--muted); max-width: 64ch; }
+    .slide-subtitle strong { color: var(--ink); }
+
+    /* Overview Surface Primitives (Flat Non-Nested Hierarchy, One-Spotlight Law) */
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-spot);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 920px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 5px; text-transform: uppercase; white-space: nowrap;
+    }
+    .badge-red     { background: var(--red-solid); color: var(--on-solid); }
+    .badge-amber   { background: var(--amber-solid); color: var(--on-solid); }
+    .badge-green   { background: var(--green-solid); color: var(--on-solid); }
+    .badge-accent  { background: var(--accent-solid); color: var(--on-solid); }
+    .badge-neutral { background: #334155; color: #ffffff; }
+
+    .recessed    { background: var(--recessed); border: 1px solid transparent; color: var(--muted); box-shadow: none; }
+    .spot-red    { border: 2px solid var(--red-border); background: var(--red-bg); box-shadow: var(--shadow-spot); }
+    .spot-amber  { border: 2px solid var(--amber-border); background: var(--amber-bg); box-shadow: var(--shadow-spot); }
+    .spot-green  { border: 2px solid var(--green-border); background: var(--green-bg); box-shadow: var(--shadow-spot); }
+    .spot-accent { border: 2px solid var(--accent-border); background: var(--accent-bg); box-shadow: var(--shadow-spot); }
+
+    .tbl { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .tbl th, .tbl td { padding: 10px 13px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-soft); }
+    .tbl th { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); background: var(--recessed); }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .tbl .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tbl tr.recessed td { background: var(--recessed); color: var(--muted); }
+    .tbl tr.spot-r td   { background: var(--red-bg); font-weight: 700; color: var(--ink); }
+    .tbl tr.spot-g td   { background: var(--green-bg); font-weight: 700; color: var(--ink); }
+
+    .trace-list { display: flex; flex-direction: column; gap: 9px; }
+    .trace-row {
+      display: grid; grid-template-columns: 82px 128px 1fr; gap: 12px; align-items: baseline;
+      padding: 10px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px;
+    }
+    .trace-row.trace-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); font-weight: 600; }
+    .trace-row.trace-amber { border: 1.5px solid var(--amber-border); background: var(--amber-bg); font-weight: 600; }
+    .trace-row.trace-green { border: 1.5px solid var(--green-border); background: var(--green-bg); font-weight: 600; }
+    .trace-time  { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .trace-actor { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+    .trace-msg   { color: var(--ink); }
+
+    .kv-list { display: flex; flex-direction: column; gap: 8px; }
+    .kv-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      padding: 9px 12px; border-radius: 6px; background: var(--recessed); font-size: 13.5px;
+    }
+    .kv-key { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+    .kv-val { color: var(--muted); text-align: right; }
+
+    /* Quiet Single-Line Bottom Note Bar */
+    .feedback-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      view-transition-name: sdt-dock;
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 9px 26px;
+    }
+    .feedback-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .note-input {
+      flex: 1; min-width: 180px; padding: 7px 12px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--canvas); color: var(--ink); font-size: 13.5px;
+    }
+    .note-input::placeholder { color: var(--muted); opacity: 1; }
+    .copy-btn {
+      padding: 7px 13px; border-radius: 7px; border: 0;
+      background: var(--chrome); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .save-status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 64px; text-align: right; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="doc-title">{{TITLE}}</span>
+    <div class="topbar-nav">
+      <button id="prevBtn" class="nav-btn" type="button">←</button>
+      <span id="slideCounter" class="slide-counter">1 / 1</span>
+      <button id="nextBtn" class="nav-btn" type="button">→</button>
+      <button id="themeBtn" class="nav-btn" type="button" title="Toggle light/dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav id="chapterRail" class="chapter-rail" aria-label="Chapters"></nav>
+    <main id="deck">
+      <section class="slide active" id="ch-1-scene" data-kind="locked" data-title="Set the scene">
+        <div class="slide-header">
+          <h1 class="slide-title">{{TITLE}} — Situation, Problem &amp; Goal</h1>
+          <p class="slide-subtitle">Start Chapter 1 by grounding a cold-start reader in the situation, problem, goal, and system map before diving into schemas, lifecycles, and guardrails.</p>
+        </div>
+        <div class="stage-card">
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">Situation</span><span class="kv-val">Replace with real system context</span></div>
+            <div class="kv-row"><span class="kv-key">Problem</span><span class="kv-val">Replace with what breaks today</span></div>
+            <div class="kv-row"><span class="kv-key">Goal</span><span class="kv-val">Replace with agreed outcome from DECISIONS.md</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="feedback-dock">
+    <div class="feedback-inner">
+      <input id="noteInput" class="note-input" type="text" placeholder="Leave a chapter note (auto-saves to feedback.json)..." />
+      <button id="copyBtn" class="copy-btn" type="button">Copy note</button>
+      <span id="saveStatus" class="save-status"></span>
+    </div>
+  </footer>
+
+  <script id="sdt-runtime">
+    (function () {
+      const PAGE_NAME = (location.pathname.split('/').pop() || 'overview.html');
+      const STORAGE_KEY = 'sdt-feedback:' + PAGE_NAME + ':' + document.title;
+      const THEME_KEY = 'sdt-theme';
+
+      const SDT = (window.SDT = {
+        transition(fn) {
+          if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(fn);
+          } else { fn(); }
+        }
+      });
+
+      const applyTheme = (t) => {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      };
+      try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch (_) {}
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      });
+
+      const slides = Array.from(document.querySelectorAll('#deck .slide'));
+      const rail = document.getElementById('chapterRail');
+      const counter = document.getElementById('slideCounter');
+      const noteInput = document.getElementById('noteInput');
+      const copyBtn = document.getElementById('copyBtn');
+      const saveStatus = document.getElementById('saveStatus');
+
+      let currentIdx = 0;
+      let feedback = {};
+      let serverAvailable = false;
+      let knownVersion = null;
+      let pendingReload = false;
+
+      const slideId = (el, i) => el.id || ('ch-' + (i + 1));
+      const slideTitle = (el, i) => el.dataset.title || el.querySelector('.slide-title')?.textContent?.trim() || ('Chapter ' + (i + 1));
+      const activeSlide = () => slides[currentIdx];
+
+      function loadLocalFeedback() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { return {}; }
+      }
+      function saveLocalFeedback() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(feedback)); } catch (_) {}
+      }
+
+      function renderRail() {
+        rail.textContent = '';
+        slides.forEach((s, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rail-item' + (i === currentIdx ? ' active' : '');
+          const num = document.createElement('span');
+          num.className = 'rail-num';
+          num.textContent = String(i + 1);
+          const lbl = document.createElement('span');
+          lbl.textContent = slideTitle(s, i);
+          btn.appendChild(num);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', () => SDT.transition(() => showSlide(i)));
+          rail.appendChild(btn);
+        });
+      }
+
+      function syncNote() {
+        const s = activeSlide();
+        if (!s || document.activeElement === noteInput) return;
+        noteInput.value = (feedback[slideId(s, currentIdx)] && feedback[slideId(s, currentIdx)].note) || '';
+      }
+
+      function showSlide(index, updateHash = true) {
+        if (!slides.length) return;
+        currentIdx = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
+        counter.textContent = (currentIdx + 1) + ' / ' + slides.length;
+        if (updateHash) {
+          try { history.replaceState(null, '', '#' + encodeURIComponent(slideId(slides[currentIdx], currentIdx))); } catch (_) {}
+        }
+        window.scrollTo(0, 0);
+        renderRail();
+        syncNote();
+      }
+
+      let saveTimer = null;
+      function persistFeedback() {
+        saveLocalFeedback();
+        if (!serverAvailable) { saveStatus.textContent = 'Local'; return; }
+        clearTimeout(saveTimer);
+        saveStatus.textContent = '...';
+        saveTimer = setTimeout(async () => {
+          try {
+            const res = await fetch('/api/feedback?page=' + encodeURIComponent(PAGE_NAME), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ page: PAGE_NAME, slides: feedback, updatedAt: new Date().toISOString() })
+            });
+            saveStatus.textContent = res.ok ? 'Saved' : 'Error';
+          } catch (_) { saveStatus.textContent = 'Offline'; }
+        }, 250);
+      }
+
+      noteInput.addEventListener('input', () => {
+        const s = activeSlide();
+        if (!s) return;
+        const id = slideId(s, currentIdx);
+        const note = noteInput.value.trim();
+        if (!note) delete feedback[id];
+        else feedback[id] = { title: slideTitle(s, currentIdx), reaction: '', note };
+        persistFeedback();
+      });
+      noteInput.addEventListener('blur', () => { if (pendingReload) location.reload(); });
+
+      copyBtn.addEventListener('click', async () => {
+        const lines = slides.map((s, i) => {
+          const fb = feedback[slideId(s, i)];
+          if (!fb || !fb.note) return null;
+          return `- ${slideTitle(s, i)}: ${fb.note}`;
+        }).filter(Boolean);
+        const text = lines.length ? lines.join('\n') : 'No chapter notes recorded yet.';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => (copyBtn.textContent = 'Copy note'), 1400);
+        } catch (_) { window.prompt('Copy note for chat:', text); }
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => SDT.transition(() => showSlide(currentIdx - 1)));
+      document.getElementById('nextBtn').addEventListener('click', () => SDT.transition(() => showSlide(currentIdx + 1)));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+        if (e.key === 'ArrowRight') SDT.transition(() => showSlide(currentIdx + 1));
+        if (e.key === 'ArrowLeft') SDT.transition(() => showSlide(currentIdx - 1));
+      });
+
+      async function pollLiveServer() {
+        if (document.hidden) return;
+        try {
+          const res = await fetch('/api/version', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!serverAvailable) {
+            serverAvailable = true;
+            try {
+              const fbRes = await fetch('/api/feedback?page=' + encodeURIComponent(PAGE_NAME), { cache: 'no-store' });
+              if (fbRes.ok) {
+                const fbData = await fbRes.json();
+                if (fbData && fbData.slides) { feedback = { ...feedback, ...fbData.slides }; syncNote(); }
+              }
+            } catch (_) {}
+          }
+          if (knownVersion !== null && data.version !== knownVersion) {
+            if (document.activeElement === noteInput) { pendingReload = true; saveStatus.textContent = 'Update ready'; return; }
+            location.reload();
+            return;
+          }
+          knownVersion = data.version;
+        } catch (_) {}
+      }
+
+      feedback = loadLocalFeedback();
+      const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+      const startIdx = hash ? Math.max(0, slides.findIndex((s, i) => slideId(s, i) === hash)) : 0;
+      showSlide(startIdx, false);
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        pollLiveServer();
+        setInterval(pollLiveServer, 900);
+      }
+    })();
+  </script>
+</body>
+</html>

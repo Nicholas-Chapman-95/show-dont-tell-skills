@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}} — Visual Decisions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style id="sdt-primitives">
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+
+      --accent: #c2410c;
+      --accent-bg: #fff7ed;
+      --accent-border: #ea580c;
+      --accent-solid: #c2410c;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-solid: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --on-solid: #ffffff;
+      --user-bubble-bg: #0f172a;
+      --user-bubble-ink: #ffffff;
+
+      --shadow-spot: 0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #293548;
+      --border-soft: #1f293a;
+
+      --accent: #f97316;
+      --accent-bg: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.55);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.5);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.5);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.5);
+      --user-bubble-bg: #1e293b;
+      --user-bubble-ink: #f8fafc;
+      --shadow-spot: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: var(--ease-out); }
+    ::view-transition-group(sdt-chrome), ::view-transition-group(sdt-dock) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--recessed); color: var(--ink); }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Razor-Thin Topbar (Zero Badge Soup) */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 10px 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .doc-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-nav { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; }
+    .nav-btn {
+      padding: 5px 11px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .slide-counter { min-width: 44px; text-align: center; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+
+    /* Main Stage */
+    #deck { max-width: 1260px; margin: 0 auto; padding: 26px 26px 84px; }
+    .slide { display: none; }
+    .slide.active { display: block; }
+    .slide-header { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .slide-title { font-size: clamp(21px, 2.1vw, 26px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+    .slide-subtitle { font-size: 14px; color: var(--muted); max-width: 64ch; }
+    .slide-subtitle strong { color: var(--ink); }
+
+    /* Core Surface Primitives (Zero Nested Cards, Zero Side-Tabs) */
+    .shared-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+      padding: 10px 14px; margin-bottom: 16px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+      font-size: 13.5px; color: var(--muted);
+    }
+    .shared-strip strong { color: var(--ink); }
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-spot);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: stretch; }
+    @media (max-width: 920px) { .compare-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .opt-col { display: flex; flex-direction: column; gap: 14px; }
+    .opt-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .opt-col.recommended .opt-head { border-bottom-color: var(--green); }
+    .opt-id { display: flex; align-items: center; gap: 10px; }
+    .letter {
+      width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+      background: var(--chrome); color: #ffffff;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-col.recommended .letter { background: var(--green-solid); color: var(--on-solid); }
+    .opt-name { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .opt-sub { font-size: 13px; color: var(--muted); }
+    .opt-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .opt-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }
+    .opt-foot strong { color: var(--ink); }
+
+    /* Badges & Spotlight Modifiers */
+    .badge {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 5px; letter-spacing: 0.02em;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .badge-red     { background: var(--red-solid); color: var(--on-solid); }
+    .badge-amber   { background: var(--amber-solid); color: var(--on-solid); }
+    .badge-green   { background: var(--green-solid); color: var(--on-solid); }
+    .badge-accent  { background: var(--accent-solid); color: var(--on-solid); }
+    .badge-neutral { background: #334155; color: #ffffff; }
+
+    .recessed    { background: var(--recessed); border: 1px solid transparent; color: var(--muted); box-shadow: none; }
+    .spot        { background: var(--surface); box-shadow: var(--shadow-spot); border-width: 1.5px; border-style: solid; }
+    .spot-red    { border-color: var(--red-border); background: var(--red-bg); }
+    .spot-amber  { border-color: var(--amber-border); background: var(--amber-bg); }
+    .spot-green  { border-color: var(--green-border); background: var(--green-bg); }
+    .spot-accent { border-color: var(--accent-border); background: var(--accent-bg); }
+    .spot-top    { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .spot-tag    { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: var(--on-solid); }
+    .spot-red .spot-tag    { background: var(--red-solid); }
+    .spot-amber .spot-tag  { background: var(--amber-solid); }
+    .spot-green .spot-tag  { background: var(--green-solid); }
+    .spot-accent .spot-tag { background: var(--accent-solid); }
+
+    /* Real-Surface Primitives: Kanban, Metric/Table, Slack, Trace */
+    .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .kcol { display: flex; flex-direction: column; gap: 8px; }
+    .kcol-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase;
+      color: var(--muted); padding: 0 2px 6px; border-bottom: 1px solid var(--border);
+    }
+    .kcard { background: var(--recessed); border: 1px solid transparent; border-radius: 8px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .kcard-title { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .kcard.spot .kcard-title { font-weight: 700; color: var(--ink); }
+    .kcard-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .metric-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 15px 18px; border-radius: var(--radius); background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--shadow-spot);
+    }
+    .metric-hero.hero-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); }
+    .metric-hero.hero-green { border: 1.5px solid var(--green-border); background: var(--green-bg); }
+    .big-num { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .hero-red .big-num   { color: var(--red); }
+    .hero-green .big-num { color: var(--green); }
+    .big-sub { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    .tbl { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .tbl th, .tbl td { padding: 10px 13px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-soft); }
+    .tbl th { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); background: var(--recessed); }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .tbl .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tbl tr.recessed td { background: var(--recessed); color: var(--muted); }
+    .tbl tr.spot-r td   { background: var(--red-bg); font-weight: 700; color: var(--ink); }
+    .tbl tr.spot-g td   { background: var(--green-bg); font-weight: 700; color: var(--ink); }
+
+    .slack-list { display: flex; flex-direction: column; gap: 9px; }
+    .smsg { padding: 11px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; }
+    .smsg-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); }
+    .smsg-green { border: 1.5px solid var(--green-border); background: var(--green-bg); }
+    .smsg-quiet { background: var(--recessed); border-color: transparent; color: var(--muted); }
+    .smsg-sub   { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .sthread    { margin-top: 7px; padding: 8px 11px; border-radius: 6px; background: var(--recessed); font-size: 13px; color: var(--ink); }
+
+    .trace-list { display: flex; flex-direction: column; gap: 8px; }
+    .trace-row {
+      display: grid; grid-template-columns: 78px 116px 1fr; gap: 10px; align-items: baseline;
+      padding: 9px 13px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px;
+    }
+    .trace-row.trace-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); font-weight: 600; }
+    .trace-row.trace-amber { border: 1.5px solid var(--amber-border); background: var(--amber-bg); font-weight: 600; }
+    .trace-row.trace-green { border: 1.5px solid var(--green-border); background: var(--green-bg); font-weight: 600; }
+    .trace-time  { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .trace-actor { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+    .trace-msg   { color: var(--ink); }
+
+    /* Quiet Single-Line Bottom Note Bar */
+    .feedback-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      view-transition-name: sdt-dock;
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 9px 26px;
+    }
+    .feedback-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .note-input {
+      flex: 1; min-width: 180px; padding: 7px 12px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--canvas); color: var(--ink); font-size: 13.5px;
+    }
+    .note-input::placeholder { color: var(--muted); opacity: 1; }
+    .copy-btn {
+      padding: 7px 13px; border-radius: 7px; border: 0;
+      background: var(--chrome); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .save-status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 64px; text-align: right; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="doc-title">{{TITLE}}</span>
+    <div class="topbar-nav">
+      <button id="prevBtn" class="nav-btn" type="button">←</button>
+      <span id="slideCounter" class="slide-counter">1 / 1</span>
+      <button id="nextBtn" class="nav-btn" type="button">→</button>
+      <button id="themeBtn" class="nav-btn" type="button" title="Toggle light/dark theme">◐</button>
+    </div>
+  </header>
+
+  <main id="deck">
+    <section class="slide active" id="kickoff" data-kind="decision" data-title="First Trade-off">
+      <div class="slide-header">
+        <h1 class="slide-title">{{TITLE}} — Ready for first trade-off</h1>
+        <p class="slide-subtitle">Storyboard the first visual trade-off in <code>STORYBOARD.md</code>, then replace this slide with a side-by-side Option A vs. Option B surface.</p>
+      </div>
+      <div class="stage-card">
+        <p>This deck auto-reloads live as decisions are added. Simple yes/no and number questions stay in 2 lines of chat and log directly into <code>DECISIONS.md</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="feedback-dock">
+    <div class="feedback-inner">
+      <input id="noteInput" class="note-input" type="text" placeholder="Leave a slide note (auto-saves to feedback.json)..." />
+      <button id="copyBtn" class="copy-btn" type="button">Copy note</button>
+      <span id="saveStatus" class="save-status"></span>
+    </div>
+  </footer>
+
+  <script id="sdt-runtime">
+    (function () {
+      const PAGE_NAME = (location.pathname.split('/').pop() || 'index.html');
+      const STORAGE_KEY = 'sdt-feedback:' + PAGE_NAME + ':' + document.title;
+      const THEME_KEY = 'sdt-theme';
+      const LAST_DECISION_KEY = 'sdt-last-decision:' + PAGE_NAME;
+
+      const SDT = (window.SDT = {
+        transition(fn) {
+          if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(fn);
+          } else { fn(); }
+        }
+      });
+
+      const applyTheme = (t) => {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      };
+      try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch (_) {}
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      });
+
+      const slides = Array.from(document.querySelectorAll('#deck .slide'));
+      const counter = document.getElementById('slideCounter');
+      const noteInput = document.getElementById('noteInput');
+      const copyBtn = document.getElementById('copyBtn');
+      const saveStatus = document.getElementById('saveStatus');
+
+      let currentIdx = 0;
+      let feedback = {};
+      let serverAvailable = false;
+      let knownVersion = null;
+      let pendingReload = false;
+
+      const slideId = (el, i) => el.id || ('slide-' + (i + 1));
+      const slideTitle = (el, i) => el.dataset.title || el.querySelector('.slide-title')?.textContent?.trim() || ('Slide ' + (i + 1));
+      const activeSlide = () => slides[currentIdx];
+
+      function loadLocalFeedback() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { return {}; }
+      }
+      function saveLocalFeedback() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(feedback)); } catch (_) {}
+      }
+
+      function syncNote() {
+        const s = activeSlide();
+        if (!s || document.activeElement === noteInput) return;
+        noteInput.value = (feedback[slideId(s, currentIdx)] && feedback[slideId(s, currentIdx)].note) || '';
+      }
+
+      function showSlide(index, updateHash = true) {
+        if (!slides.length) return;
+        currentIdx = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
+        counter.textContent = (currentIdx + 1) + ' / ' + slides.length;
+        if (updateHash) {
+          try { history.replaceState(null, '', '#' + encodeURIComponent(slideId(slides[currentIdx], currentIdx))); } catch (_) {}
+        }
+        window.scrollTo(0, 0);
+        syncNote();
+      }
+
+      let saveTimer = null;
+      function persistFeedback() {
+        saveLocalFeedback();
+        if (!serverAvailable) { saveStatus.textContent = 'Local'; return; }
+        clearTimeout(saveTimer);
+        saveStatus.textContent = '...';
+        saveTimer = setTimeout(async () => {
+          try {
+            const res = await fetch('/api/feedback?page=' + encodeURIComponent(PAGE_NAME), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ page: PAGE_NAME, slides: feedback, updatedAt: new Date().toISOString() })
+            });
+            saveStatus.textContent = res.ok ? 'Saved' : 'Error';
+          } catch (_) { saveStatus.textContent = 'Offline'; }
+        }, 250);
+      }
+
+      noteInput.addEventListener('input', () => {
+        const s = activeSlide();
+        if (!s) return;
+        const id = slideId(s, currentIdx);
+        const note = noteInput.value.trim();
+        if (!note) delete feedback[id];
+        else feedback[id] = { title: slideTitle(s, currentIdx), reaction: '', note };
+        persistFeedback();
+      });
+      noteInput.addEventListener('blur', () => { if (pendingReload) location.reload(); });
+
+      copyBtn.addEventListener('click', async () => {
+        const lines = slides.map((s, i) => {
+          const fb = feedback[slideId(s, i)];
+          if (!fb || !fb.note) return null;
+          return `- ${slideTitle(s, i)}: ${fb.note}`;
+        }).filter(Boolean);
+        const text = lines.length ? lines.join('\n') : 'No slide notes recorded yet.';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => (copyBtn.textContent = 'Copy note'), 1400);
+        } catch (_) { window.prompt('Copy note for chat:', text); }
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', () => SDT.transition(() => showSlide(currentIdx - 1)));
+      document.getElementById('nextBtn').addEventListener('click', () => SDT.transition(() => showSlide(currentIdx + 1)));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+        if (e.key === 'ArrowRight') SDT.transition(() => showSlide(currentIdx + 1));
+        if (e.key === 'ArrowLeft') SDT.transition(() => showSlide(currentIdx - 1));
+      });
+
+      function initialSlideIndex() {
+        const openIdx = slides.findIndex(s => s.dataset.kind === 'decision');
+        const openId = openIdx !== -1 ? slideId(slides[openIdx], openIdx) : '';
+        try {
+          const prevOpenId = sessionStorage.getItem(LAST_DECISION_KEY);
+          if (openId && openId !== prevOpenId) {
+            sessionStorage.setItem(LAST_DECISION_KEY, openId);
+            return openIdx;
+          }
+        } catch (_) {}
+        const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+        if (hash) {
+          const match = slides.findIndex((s, i) => slideId(s, i) === hash);
+          if (match !== -1) return match;
+        }
+        return openIdx !== -1 ? openIdx : 0;
+      }
+
+      async function pollLiveServer() {
+        if (document.hidden) return;
+        try {
+          const res = await fetch('/api/version', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!serverAvailable) {
+            serverAvailable = true;
+            try {
+              const fbRes = await fetch('/api/feedback?page=' + encodeURIComponent(PAGE_NAME), { cache: 'no-store' });
+              if (fbRes.ok) {
+                const fbData = await fbRes.json();
+                if (fbData && fbData.slides) { feedback = { ...feedback, ...fbData.slides }; syncNote(); }
+              }
+            } catch (_) {}
+          }
+          if (knownVersion !== null && data.version !== knownVersion) {
+            if (document.activeElement === noteInput) { pendingReload = true; saveStatus.textContent = 'Update ready'; return; }
+            location.reload();
+            return;
+          }
+          knownVersion = data.version;
+        } catch (_) {}
+      }
+
+      feedback = loadLocalFeedback();
+      showSlide(initialSlideIndex(), false);
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        pollLiveServer();
+        setInterval(pollLiveServer, 900);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grill With Visuals — Side-by-Side Real-Surface Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+      --ink: #0f172a;
+      --muted: #475569;
+
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-solid: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --on-solid: #ffffff;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-spot: 0 6px 18px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --border: #293548;
+      --border-soft: #1f293a;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.55);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.55);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.55);
+      --shadow-spot: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 280ms;
+      animation-timing-function: var(--ease-out);
+    }
+    ::view-transition-group(sdt-chrome), ::view-transition-group(sdt-dock) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    button, input { font: inherit; }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14.5px; line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* High-Contrast Dark Ink Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 11px 26px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; margin-right: 10px; }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22);
+      background: transparent; color: #cbd5e1;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .tab-btn:hover { color: #ffffff; border-color: rgba(255,255,255,0.45); }
+    .tab-btn.active { background: #ffffff; color: #0f172a; border-color: #ffffff; font-weight: 700; }
+    .nav-group { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; }
+    .nav-btn {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.08); color: #ffffff; font-family: var(--font-mono); font-size: 12.5px; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.18); }
+
+    /* Main Stage */
+    .stage { max-width: 1360px; margin: 0 auto; padding: 22px 26px 92px; }
+    .slide { display: none; }
+    .slide.active { display: block; }
+
+    .q-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;
+      margin-bottom: 20px;
+    }
+    .q-title {
+      margin: 0; font-size: clamp(22px, 2.3vw, 28px); font-weight: 700;
+      letter-spacing: -0.025em; line-height: 1.18; color: var(--ink);
+    }
+    .q-context { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+    .q-context strong { color: var(--ink); }
+    .sim-btn {
+      padding: 8px 15px; border-radius: 7px; border: 0;
+      background: var(--ink); color: var(--surface); font-family: var(--font-mono);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Flat Architectural Split Columns (Zero Card-in-Card Nesting!) */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+    @media (max-width: 920px) { .compare { grid-template-columns: 1fr; } }
+
+    .opt-col {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .opt-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .opt-col.recommended .opt-head { border-bottom-color: var(--green); }
+    .opt-id { display: flex; align-items: center; gap: 11px; }
+    .letter {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: var(--chrome); color: #ffffff;
+      font-family: var(--font-mono); font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opt-col.recommended .letter { background: var(--green-solid); color: var(--on-solid); }
+    .opt-name { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .opt-sub { font-size: 13px; color: var(--muted); }
+
+    .badge {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 6px; letter-spacing: 0.02em;
+      white-space: nowrap; text-transform: uppercase;
+    }
+    .badge-red   { background: var(--red-solid); color: var(--on-solid); }
+    .badge-amber { background: var(--amber-solid); color: var(--on-solid); }
+    .badge-green { background: var(--green-solid); color: var(--on-solid); }
+
+    .opt-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .opt-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 13.5px; color: var(--muted);
+    }
+    .opt-foot strong { color: var(--ink); }
+
+    /* SLIDE 1: KANBAN — Cards sit directly on canvas (Level-1 elevation, zero side-tabs, WCAG AA dimmed text) */
+    .board { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    .col { display: flex; flex-direction: column; gap: 9px; }
+    .col-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+      padding: 0 2px 6px; border-bottom: 1px solid var(--border);
+    }
+    .wip-full { color: var(--red); }
+
+    /* Recessed unchanged card: quiet flat surface + WCAG AA slate text (6.1:1 contrast, NO opacity wash) */
+    .kcard {
+      background: var(--recessed); border: 1px solid transparent; border-radius: 8px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kcard-title { font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .kcard-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Spotlighted changed card: elevated white/tinted surface + full uniform 1.5px border (ZERO side-tab) */
+    .kcard.spot {
+      background: var(--surface); box-shadow: var(--shadow-spot);
+      padding: 12px 13px; border-width: 1.5px;
+    }
+    .kcard.spot-red   { border-color: var(--red-border); background: var(--red-bg); }
+    .kcard.spot-green { border-color: var(--green-border); background: var(--green-bg); }
+    .kcard.spot-amber { border-color: var(--amber-border); background: var(--amber-bg); }
+
+    .spot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .spot-tag {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.03em; padding: 2px 7px; border-radius: 4px; color: var(--on-solid);
+    }
+    .spot-red .spot-tag   { background: var(--red-solid); }
+    .spot-green .spot-tag { background: var(--green-solid); }
+    .spot-amber .spot-tag { background: var(--amber-solid); }
+    .spot-av { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kcard.spot .kcard-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .kcard.spot .kcard-meta { color: var(--ink); }
+
+    /* SLIDE 2: BIG METRIC HERO + CLEAN DATA TABLE (Zero side-tabs, full semantic border) */
+    .metric-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 18px; border-radius: 10px;
+      background: var(--surface); box-shadow: var(--shadow-spot);
+    }
+    .metric-hero.hero-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); }
+    .metric-hero.hero-green { border: 1.5px solid var(--green-border); background: var(--green-bg); }
+    .big-num { font-family: var(--font-mono); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .hero-red .big-num { color: var(--red); }
+    .hero-green .big-num { color: var(--green); }
+    .big-sub { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    .tbl { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .tbl th, .tbl td { padding: 11px 14px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--border-soft); }
+    .tbl th { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); background: var(--recessed); }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .tbl .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tbl tr.recessed td { background: var(--recessed); color: var(--muted); }
+    .tbl tr.spot-r td { background: var(--red-bg); font-weight: 700; color: var(--ink); }
+    .tbl tr.spot-g td { background: var(--green-bg); font-weight: 700; color: var(--ink); }
+
+    /* SLIDE 3: SLACK CONTRAST (Level-1 message cards, zero side-tabs) */
+    .slack-list { display: flex; flex-direction: column; gap: 10px; }
+    .smsg {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px 15px; font-size: 13.5px; box-shadow: var(--shadow-spot);
+    }
+    .smsg-red   { border: 1.5px solid var(--red-border); background: var(--red-bg); }
+    .smsg-green { border: 1.5px solid var(--green-border); background: var(--green-bg); }
+    .smsg-quiet { background: var(--recessed); border-color: transparent; box-shadow: none; color: var(--muted); }
+    .smsg-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .sthread {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted);
+    }
+
+    /* Bottom Feedback Dock */
+    .feedback-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      view-transition-name: sdt-dock;
+      background: color-mix(in srgb, var(--surface) 96%, transparent);
+      backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 11px 26px;
+    }
+    .feedback-inner { max-width: 1360px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+    .react-btn {
+      padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .react-btn.sel-ok { background: var(--green-solid); border-color: var(--green-solid); color: var(--on-solid); font-weight: 700; }
+    .react-btn.sel-edit { background: var(--amber-solid); border-color: var(--amber-solid); color: var(--on-solid); font-weight: 700; }
+    .note-input {
+      flex: 1; padding: 8px 13px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--canvas); color: var(--ink); font-family: inherit; font-size: 13.5px;
+    }
+    .note-input::placeholder { color: var(--muted); opacity: 1; }
+    .copy-btn {
+      padding: 8px 14px; border-radius: 7px; border: 0;
+      background: var(--chrome); color: #ffffff; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Grill With Visuals · 3 Real-Surface Decisions</span>
+      <button class="tab-btn active" data-slide="0" type="button">1. Kanban WIP</button>
+      <button class="tab-btn" data-slide="1" type="button">2. Revenue Math</button>
+      <button class="tab-btn" data-slide="2" type="button">3. Slack Alerts</button>
+    </div>
+    <div class="nav-group">
+      <button id="prevBtn" class="nav-btn" type="button">←</button>
+      <span id="counter">1 / 3</span>
+      <button id="nextBtn" class="nav-btn" type="button">→</button>
+      <button id="themeBtn" class="nav-btn" type="button" title="Toggle light/dark">◐</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLIDE 1 -->
+    <section class="slide active" id="wip-overflow" data-title="1. Kanban WIP">
+      <div class="q-head">
+        <div>
+          <h1 class="q-title">When In Progress is full (3/3), block an urgent fix or bump the oldest card?</h1>
+          <p class="q-context"><strong>Same board:</strong> 3 active cards; urgent P0 <strong>Fix OAuth redirect bug</strong> arrives. Unchanged cards recede so only the difference stands out.</p>
+        </div>
+        <button id="simBtn" class="sim-btn" type="button">↺ Show starting board</button>
+      </div>
+      <div id="wipGrid" class="compare"></div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" id="daily-revenue" data-title="2. Revenue Math">
+      <div class="q-head">
+        <div>
+          <h1 class="q-title">Drop refunded orders from Daily Revenue, or keep negative adjustments?</h1>
+          <p class="q-context"><strong>12 May input rows:</strong> £140 paid + £170 paid + <strong>£120 refunded (#1042)</strong>. Actual Stripe payout = <strong>£190</strong>.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <article class="opt-col">
+          <div class="opt-head">
+            <div class="opt-id">
+              <span class="letter">A</span>
+              <div>
+                <div class="opt-name">Exclude Refunded Rows</div>
+                <div class="opt-sub">WHERE status != 'refunded'</div>
+              </div>
+            </div>
+            <span class="badge badge-red">Off by £120</span>
+          </div>
+          <div class="opt-body">
+            <div class="metric-hero hero-red">
+              <div>
+                <div class="big-num">£310</div>
+                <div class="big-sub">12 May reported revenue</div>
+              </div>
+              <span class="badge badge-red">#1042 vanished</span>
+            </div>
+            <table class="tbl">
+              <thead><tr><th>Date</th><th>Orders</th><th class="num">Revenue</th></tr></thead>
+              <tbody>
+                <tr class="spot-r"><td>12 May</td><td>2 paid (refund dropped)</td><td class="num">£310</td></tr>
+                <tr class="recessed"><td>13 May</td><td>1 paid</td><td class="num">£90</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="opt-foot"><strong>Problem:</strong> Finance cannot reconcile £310 against the £190 Stripe payout.</div>
+        </article>
+
+        <article class="opt-col recommended">
+          <div class="opt-head">
+            <div class="opt-id">
+              <span class="letter">B</span>
+              <div>
+                <div class="opt-name">Keep Negative Adjustment</div>
+                <div class="opt-sub">SUM(signed_amount) · Suggested</div>
+              </div>
+            </div>
+            <span class="badge badge-green">Recommended</span>
+          </div>
+          <div class="opt-body">
+            <div class="metric-hero hero-green">
+              <div>
+                <div class="big-num">£190</div>
+                <div class="big-sub">12 May net revenue (£310 − £120)</div>
+              </div>
+              <span class="badge badge-green">Matches Stripe</span>
+            </div>
+            <table class="tbl">
+              <thead><tr><th>Date</th><th>Breakdown</th><th class="num">Net</th></tr></thead>
+              <tbody>
+                <tr class="spot-g"><td>12 May</td><td>2 paid · 1 refund (−£120)</td><td class="num">£190</td></tr>
+                <tr class="recessed"><td>13 May</td><td>1 paid</td><td class="num">£90</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="opt-foot"><strong>Why suggested:</strong> Matches Stripe settlement to the penny and keeps refunds auditable.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" id="deploy-alerts" data-title="3. Slack Alerts">
+      <div class="q-head">
+        <div>
+          <h1 class="q-title">When a deploy fails twice and rolls back, post 3 alerts or update 1 live thread?</h1>
+          <p class="q-context"><strong>Same 8-minute incident in #deployments:</strong> 10:04 fail → 10:09 fail → 10:12 auto-rollback healthy.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <article class="opt-col">
+          <div class="opt-head">
+            <div class="opt-id"><span class="letter">A</span><div><div class="opt-name">New Post Per Event</div><div class="opt-sub">3 separate channel pings</div></div></div>
+            <span class="badge badge-red">3 Alerts</span>
+          </div>
+          <div class="opt-body">
+            <div class="slack-list">
+              <div class="smsg smsg-red"><strong>10:04 · Failed:</strong> prod-api v2.18 timeout</div>
+              <div class="smsg smsg-red"><strong>10:09 · Failed (2nd):</strong> prod-api v2.18 timeout</div>
+              <div class="smsg smsg-quiet"><strong>10:12 · Rolled back:</strong> healthy on v2.17</div>
+            </div>
+          </div>
+          <div class="opt-foot"><strong>Problem:</strong> Noisy channel; teammates have to scroll to check if prod is still broken.</div>
+        </article>
+
+        <article class="opt-col recommended">
+          <div class="opt-head">
+            <div class="opt-id"><span class="letter">B</span><div><div class="opt-name">1 Live Status Card + Thread</div><div class="opt-sub">Edits in place · Suggested</div></div></div>
+            <span class="badge badge-green">Recommended</span>
+          </div>
+          <div class="opt-body">
+            <div class="smsg smsg-green">
+              <strong>prod-api v2.18 → Rolled back to v2.17 (Healthy)</strong>
+              <div class="smsg-sub">1 channel post · auto-updated at 10:12</div>
+              <div class="sthread">
+                <div>10:04 · Attempt 1 failed (timeout)</div>
+                <div>10:09 · Attempt 2 failed → triggering rollback</div>
+                <div>10:12 · Rollback complete (200 OK)</div>
+              </div>
+            </div>
+          </div>
+          <div class="opt-foot"><strong>Why suggested:</strong> Instant current truth in the channel with full debug trail tucked in the thread.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="feedback-dock">
+    <div class="feedback-inner">
+      <button id="btnGood" class="react-btn" type="button">✓ Looks right</button>
+      <button id="btnEdit" class="react-btn" type="button">✎ Needs change</button>
+      <input id="noteInput" class="note-input" type="text" placeholder="Leave a quick note on this decision..." />
+      <button id="copyBtn" class="copy-btn" type="button">Copy feedback</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const counter = document.getElementById('counter');
+      const wipGrid = document.getElementById('wipGrid');
+      const simBtn = document.getElementById('simBtn');
+      const btnGood = document.getElementById('btnGood');
+      const btnEdit = document.getElementById('btnEdit');
+      const noteInput = document.getElementById('noteInput');
+      const copyBtn = document.getElementById('copyBtn');
+
+      let idx = 0;
+      let applied = true;
+      const feedback = {};
+
+      function tRender(fn) {
+        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.startViewTransition(fn);
+        } else { fn(); }
+      }
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        document.documentElement.classList.toggle('dark', next === 'dark');
+      });
+
+      function renderWip() {
+        simBtn.textContent = applied ? '↺ Show starting board' : '→ Pull urgent P0 card';
+        const card = (c) => `
+          <div class="kcard ${c.spot ? 'spot ' + c.spot : ''}" style="view-transition-name: k-${c.id}">
+            ${c.tag ? `<div class="spot-top"><span class="spot-tag">${c.tag}</span><span class="spot-av">${c.av}</span></div>` : ''}
+            <div class="kcard-title">${c.title}</div>
+            <div class="kcard-meta"><span>${c.meta}</span>${c.tag ? '' : `<span>${c.av}</span>`}</div>
+          </div>
+        `;
+
+        const aReady = [
+          { id: 'ap0', title: 'Fix OAuth redirect bug', meta: 'Urgent P0', av: 'NK', spot: applied ? 'spot-red' : 'spot-amber', tag: applied ? 'BLOCKED · WIP 3/3' : 'NEW URGENT P0' },
+          { id: 'acsv', title: 'Add CSV export button', meta: 'Backlog', av: 'SL' }
+        ];
+        const aProg = [
+          { id: 'a1', title: 'Rate limit checkout API', meta: 'Day 2', av: 'SL' },
+          { id: 'a2', title: 'Migrate sessions table', meta: 'Day 3', av: 'PR' },
+          { id: 'a3', title: 'Billing webhook retry', meta: 'Day 4 · oldest', av: 'AL' }
+        ];
+        const bReady = applied
+          ? [
+              { id: 'b3', title: 'Billing webhook retry', meta: 'Paused · Alex notified', av: 'AL', spot: 'spot-amber', tag: 'BUMPED BACK' },
+              { id: 'bcsv', title: 'Add CSV export button', meta: 'Backlog', av: 'SL' }
+            ]
+          : [
+              { id: 'bp0', title: 'Fix OAuth redirect bug', meta: 'Urgent P0', av: 'NK', spot: 'spot-amber', tag: 'NEW URGENT P0' },
+              { id: 'bcsv', title: 'Add CSV export button', meta: 'Backlog', av: 'SL' }
+            ];
+        const bProg = applied
+          ? [
+              { id: 'bp0', title: 'Fix OAuth redirect bug', meta: 'Urgent P0 · Active now', av: 'NK', spot: 'spot-green', tag: 'PULLED IN' },
+              { id: 'b1', title: 'Rate limit checkout API', meta: 'Day 2', av: 'SL' },
+              { id: 'b2', title: 'Migrate sessions table', meta: 'Day 3', av: 'PR' }
+            ]
+          : [
+              { id: 'b1', title: 'Rate limit checkout API', meta: 'Day 2', av: 'SL' },
+              { id: 'b2', title: 'Migrate sessions table', meta: 'Day 3', av: 'PR' },
+              { id: 'b3', title: 'Billing webhook retry', meta: 'Day 4 · oldest', av: 'AL' }
+            ];
+
+        wipGrid.innerHTML = `
+          <article class="opt-col">
+            <div class="opt-head">
+              <div class="opt-id"><span class="letter">A</span><div><div class="opt-name">Hard Block at 3/3</div><div class="opt-sub">Urgent fix waits until a slot opens</div></div></div>
+              <span class="badge badge-red">Blocked</span>
+            </div>
+            <div class="opt-body">
+              <div class="board">
+                <div class="col"><div class="col-head"><span>Ready</span><span>${aReady.length}</span></div>${aReady.map(card).join('')}</div>
+                <div class="col"><div class="col-head"><span>In Progress</span><span class="wip-full">3 / 3 FULL</span></div>${aProg.map(card).join('')}</div>
+              </div>
+            </div>
+            <div class="opt-foot"><strong>Trade-off:</strong> Protects focus on active work, but delays P0 fixes until someone manually pauses a card.</div>
+          </article>
+
+          <article class="opt-col recommended">
+            <div class="opt-head">
+              <div class="opt-id"><span class="letter">B</span><div><div class="opt-name">Bump Oldest Card</div><div class="opt-sub">P0 starts immediately · WIP stays 3/3</div></div></div>
+              <span class="badge badge-green">Recommended</span>
+            </div>
+            <div class="opt-body">
+              <div class="board">
+                <div class="col"><div class="col-head"><span>Ready</span><span>${bReady.length}</span></div>${bReady.map(card).join('')}</div>
+                <div class="col"><div class="col-head"><span>In Progress</span><span>3 / 3 WIP</span></div>${bProg.map(card).join('')}</div>
+              </div>
+            </div>
+            <div class="opt-foot"><strong>Why suggested:</strong> P0 incidents never wait and WIP never creeps to 4/3 — only the oldest card pauses.</div>
+          </article>
+        `;
+      }
+
+      function syncFeedback() {
+        const id = slides[idx].id;
+        const fb = feedback[id] || {};
+        btnGood.className = 'react-btn' + (fb.r === 'ok' ? ' sel-ok' : '');
+        btnEdit.className = 'react-btn' + (fb.r === 'edit' ? ' sel-edit' : '');
+        noteInput.value = fb.note || '';
+      }
+
+      function show(n, updateHash = true) {
+        idx = (n + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+        counter.textContent = (idx + 1) + ' / ' + slides.length;
+        if (updateHash && slides[idx].id) {
+          try { history.replaceState(null, '', '#' + encodeURIComponent(slides[idx].id)); } catch (_) {}
+        }
+        window.scrollTo(0, 0);
+        syncFeedback();
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => show(Number(t.dataset.slide))));
+      document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+      simBtn.addEventListener('click', () => { applied = !applied; tRender(renderWip); });
+
+      btnGood.addEventListener('click', () => { const id = slides[idx].id; feedback[id] = { ...(feedback[id] || {}), r: feedback[id]?.r === 'ok' ? '' : 'ok' }; syncFeedback(); });
+      btnEdit.addEventListener('click', () => { const id = slides[idx].id; feedback[id] = { ...(feedback[id] || {}), r: feedback[id]?.r === 'edit' ? '' : 'edit' }; syncFeedback(); });
+      noteInput.addEventListener('input', () => { const id = slides[idx].id; feedback[id] = { ...(feedback[id] || {}), note: noteInput.value.trim() }; });
+      copyBtn.addEventListener('click', async () => {
+        const lines = slides.map(s => {
+          const fb = feedback[s.id];
+          if (!fb || (!fb.r && !fb.note)) return null;
+          return `- ${s.dataset.title}: ${fb.r === 'ok' ? 'Looks right' : fb.r === 'edit' ? 'Needs change' : ''}${fb.note ? ' — ' + fb.note : ''}`;
+        }).filter(Boolean);
+        const txt = lines.length ? lines.join('\n') : 'No slide notes recorded yet.';
+        try { await navigator.clipboard.writeText(txt); copyBtn.textContent = 'Copied'; setTimeout(() => (copyBtn.textContent = 'Copy feedback'), 1400); }
+        catch (_) { window.prompt('Copy feedback:', txt); }
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight') show(idx + 1);
+        if (e.key === 'ArrowLeft') show(idx - 1);
+      });
+
+      renderWip();
+      const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+      const start = hash ? Math.max(0, slides.findIndex(s => s.id === hash)) : 0;
+      show(start, false);
+    })();
+  </script>
+</body>
+</html>

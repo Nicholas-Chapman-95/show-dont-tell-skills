@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>With Text vs. With Visuals — Show Don't Tell Skills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+      --ink: #0f172a;
+      --muted: #475569;
+      --red: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14.5px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1320px; margin: 0 auto; padding: 28px 32px 32px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+
+    .question-line {
+      margin: 0; font-size: 16px; font-weight: 500; color: var(--muted); line-height: 1.4;
+    }
+    .question-line strong { color: var(--ink); font-weight: 700; }
+    code {
+      font-family: var(--font-mono); font-size: 0.9em;
+      padding: 1px 6px; border-radius: 5px; background: var(--recessed); color: var(--ink);
+    }
+
+    .split { display: grid; grid-template-columns: 0.92fr 1.2fr; gap: 32px; align-items: stretch; }
+    @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+
+    .col-section { display: flex; flex-direction: column; gap: 16px; }
+
+    .col-top {
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .col-section.after .col-top { border-bottom-color: var(--green); }
+    .col-label {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.4vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .col-section.after .col-label { color: var(--green); }
+
+    /* LEFT: Dense prose wall only */
+    .chat-msg {
+      flex: 1;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px 22px; font-size: 14.5px; line-height: 1.62; color: var(--muted);
+      box-shadow: var(--shadow-card);
+    }
+    .chat-msg strong { color: var(--ink); }
+
+    /* RIGHT: Only the 2 sprint boards side by side */
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+    @media (max-width: 680px) { .ab-grid { grid-template-columns: 1fr; } }
+
+    .ab-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .ab-card.rec { border: 2px solid var(--green); }
+
+    .ab-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ab-id { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+    .ltr {
+      width: 26px; height: 26px; border-radius: 6px; background: var(--ink); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ab-card.rec .ltr { background: var(--green); }
+
+    .badge {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .badge-red   { background: var(--red); color: #ffffff; }
+    .badge-green { background: var(--green); color: #ffffff; }
+
+    .sprint-block { display: flex; flex-direction: column; gap: 7px; }
+    .sprint-label {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+      display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-soft); padding-bottom: 5px;
+    }
+    .empty-row {
+      padding: 12px 13px; border-radius: 7px; background: var(--recessed);
+      font-size: 13.5px; color: var(--muted);
+    }
+    .ticket-row {
+      padding: 12px 13px; border-radius: 7px; font-size: 14px; font-weight: 700; color: var(--ink);
+    }
+    .ticket-amber { background: var(--amber-bg); }
+    .ticket-green { background: var(--green-bg); }
+    .ticket-sub { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+    .ticket-done { text-decoration: line-through; color: var(--muted); font-weight: 600; }
+
+    .takeaway {
+      margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45;
+    }
+    .takeaway strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="question-line"><strong>Question:</strong> At sprint closeout, what happens to an unfinished ticket (<code>#312</code>) that already merged 1 of 2 items?</p>
+
+    <section class="split">
+      <article class="col-section before">
+        <div class="col-top">
+          <h1 class="col-label">WITH TEXT</h1>
+        </div>
+
+        <div class="chat-msg">
+          When an <strong>In Progress</strong> ticket from the previous iteration already has a merged PR covering part of the acceptance criteria (for example, CSV invoice export shipped while PDF invoice export remains), should the sprint closeout script <strong>(A)</strong> roll the existing issue forward into the active iteration so PR links, discussion threads, and checkboxes remain consolidated on one GitHub issue, or <strong>(B)</strong> mark the original issue as Done in the previous iteration to preserve sprint-level delivery records and open a new linked child issue (Part 2) scoped solely to the remaining work under the parent delivery project? Keep in mind the trade-offs between issue churn, 1-iteration scoping discipline, and board accuracy across iterations.
+        </div>
+
+        <p class="takeaway">Easy to skim and miss that rolling <code>#312</code> forward wipes out proof that Part 1 shipped last week.</p>
+      </article>
+
+      <article class="col-section after">
+        <div class="col-top">
+          <h2 class="col-label">WITH VISUALS</h2>
+        </div>
+
+        <div class="ab-grid">
+          <div class="ab-card">
+            <div class="ab-head">
+              <div class="ab-id"><span class="ltr">A</span>Roll Over</div>
+              <span class="badge badge-red">0 Done</span>
+            </div>
+            <div class="sprint-block">
+              <div class="sprint-label"><span>Last Sprint</span><span style="color:var(--red);">0 Done</span></div>
+              <div class="empty-row">#312 removed — shipped work disappears.</div>
+            </div>
+            <div class="sprint-block">
+              <div class="sprint-label"><span>New Sprint</span><span style="color:var(--amber);">Rolled over</span></div>
+              <div class="ticket-row ticket-amber">
+                #312 Invoice export
+                <div class="ticket-sub">✓ CSV shipped · ○ PDF left</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ab-card rec">
+            <div class="ab-head">
+              <div class="ab-id"><span class="ltr">B</span>Split Part 1 + 2</div>
+              <span class="badge badge-green">1 Done</span>
+            </div>
+            <div class="sprint-block">
+              <div class="sprint-label"><span>Last Sprint</span><span style="color:var(--green);">1 Done</span></div>
+              <div class="ticket-row ticket-green">
+                <span class="ticket-done">#312 Invoice export (Part 1)</span>
+                <div class="ticket-sub">CSV export recorded</div>
+              </div>
+            </div>
+            <div class="sprint-block">
+              <div class="sprint-label"><span>New Sprint</span><span style="color:var(--green);">Fresh scope</span></div>
+              <div class="ticket-row ticket-green">
+                #319 Invoice export (Part 2)
+                <div class="ticket-sub">○ PDF export only</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="takeaway"><strong>Your eye spots the difference in 2 seconds:</strong> Option A erases last week's win; Option B keeps it.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

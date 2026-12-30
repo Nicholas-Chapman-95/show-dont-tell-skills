@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Simulator Demo — Outcome-First AI Planning Partner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+
+      --accent: #c2410c;
+      --accent-bg: #fff7ed;
+      --accent-border: #ea580c;
+      --accent-solid: #c2410c;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --on-solid: #ffffff;
+      --user-bubble-bg: #0f172a;
+      --user-bubble-ink: #ffffff;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-spot: 0 5px 16px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #293548;
+      --border-soft: #1f293a;
+      --accent: #f97316;
+      --accent-bg: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.55);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.5);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.5);
+      --user-bubble-bg: #1e293b;
+      --user-bubble-ink: #f8fafc;
+      --shadow-spot: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 280ms;
+      animation-timing-function: var(--ease-out);
+    }
+    ::view-transition-group(sdt-chrome) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    button { font: inherit; }
+    :is(button, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    html, body {
+      margin: 0; padding: 0; background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Dark Ink Top Scrubber */
+    .scrubber {
+      position: sticky; top: 0; z-index: 20;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 11px 26px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .scrubber-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .play-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 6px; border: 0; background: var(--accent-solid); color: var(--on-solid);
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .play-btn.playing { background: var(--green-solid); }
+    .scene-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .scene-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+      border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); background: transparent;
+      color: #cbd5e1; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .scene-pill:hover { color: #ffffff; border-color: rgba(255,255,255,0.45); }
+    .scene-pill.active { background: #ffffff; border-color: #ffffff; color: #0f172a; font-weight: 700; }
+    .scene-time { font-family: var(--font-mono); font-size: 12px; opacity: 0.78; font-variant-numeric: tabular-nums; }
+    .theme-btn {
+      padding: 6px 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.08); color: #ffffff; font-family: var(--font-mono); font-size: 12.5px; cursor: pointer;
+    }
+
+    .stage-wrap { max-width: 1380px; margin: 0 auto; padding: 16px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .scene-banner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .scene-headline { margin: 0; font-size: clamp(19px, 2vw, 23px); font-weight: 700; letter-spacing: -0.025em; }
+    .scene-hint { font-size: 13.5px; color: var(--muted); }
+
+    /* Architectural Split Workspace (NO outer card box → zero cramped-padding & zero nested-card violations) */
+    .workspace {
+      display: grid; grid-template-columns: 390px 1fr; gap: 24px; align-items: stretch;
+      border-top: 1px solid var(--border); padding-top: 16px;
+    }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+    .pane-head {
+      min-height: 44px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-size: 14px; font-weight: 700;
+    }
+
+    /* LEFT: Planning Partner Chat */
+    .ai-pane { display: flex; flex-direction: column; gap: 12px; }
+    .sync-chip {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 5px; background: var(--green-solid); color: var(--on-solid);
+    }
+
+    .chat-feed { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 12px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.52; }
+    .msg-user { align-self: flex-end; max-width: 92%; background: var(--user-bubble-bg); color: var(--user-bubble-ink); border-bottom-right-radius: 3px; }
+    .msg-ai { align-self: flex-start; max-width: 100%; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 3px; box-shadow: var(--shadow-spot); }
+    .msg-event {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 8px; background: var(--green-solid); color: var(--on-solid);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    }
+    .msg-who { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    .msg-user .msg-who { color: #cbd5e1; }
+    .msg-ai p { margin: 0 0 8px; }
+    .msg-ai p:last-child { margin-bottom: 0; }
+    .ticket-foot { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+    .steer-bar { padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .steer-label { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .steer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .steer-chip {
+      padding: 8px 12px; border-radius: 7px; border: 1.5px solid var(--accent-border);
+      background: var(--surface); color: var(--accent);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .steer-chip:hover { background: var(--accent-solid); color: var(--on-solid); }
+    .steer-chip.used { background: var(--green-solid); color: var(--on-solid); border-color: var(--green-solid); }
+
+    /* RIGHT: High-Contrast Outcomes & Sprint Board */
+    .main-pane { display: flex; flex-direction: column; gap: 14px; }
+    .view-tabs { display: inline-flex; padding: 3px; border-radius: 7px; background: var(--recessed); }
+    .vtab {
+      padding: 5px 12px; border-radius: 5px; border: 0; background: transparent;
+      color: var(--muted); font-family: var(--font-mono); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .vtab.active { background: var(--ink); color: var(--surface); }
+
+    /* High-Contrast Green Achievement Ribbon */
+    .win-ribbon {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 8px; border: 1.5px solid var(--green-border); background: var(--green-bg);
+      font-size: 13.5px; color: var(--ink);
+    }
+    .win-tag {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 5px; background: var(--green-solid); color: var(--on-solid); margin-right: 8px;
+    }
+    .delta-pill {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      padding: 4px 10px; border-radius: 5px; background: var(--green-solid); color: var(--on-solid);
+    }
+
+    .outcomes-canvas { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Main Objective Card (Level-1 surface; milestones inside are borderless flat tonal blocks — zero nested cards) */
+    .objective-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px; box-shadow: var(--shadow-spot); display: flex; flex-direction: column; gap: 14px;
+    }
+    .obj-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .obj-kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .obj-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .obj-why { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    .pct-block { display: flex; align-items: center; gap: 12px; }
+    .pct-big { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .pct-bar { width: 128px; height: 9px; border-radius: 999px; background: var(--recessed); overflow: hidden; }
+    .pct-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 420ms var(--ease-out); }
+
+    /* Milestone Runway (Flat tonal slots inside objective-card — zero nested borders, zero side-tabs) */
+    .runway { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 760px) { .runway { grid-template-columns: repeat(2, 1fr); } }
+    .ms {
+      border-radius: 7px; padding: 11px 12px;
+      background: var(--recessed); display: flex; flex-direction: column; gap: 4px;
+    }
+    .ms.ms-done { background: var(--green-bg); }
+    .ms.ms-now { background: var(--accent-bg); outline: 2px solid var(--accent); outline-offset: -2px; }
+    .ms-state { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .ms.ms-done .ms-state { color: var(--green); }
+    .ms.ms-now .ms-state  { color: var(--on-solid); background: var(--accent-solid); padding: 2px 7px; border-radius: 4px; align-self: flex-start; }
+    .ms-name { font-size: 13.5px; font-weight: 700; line-height: 1.28; color: var(--ink); }
+    .ms.ms-todo .ms-name { font-weight: 500; color: var(--muted); }
+    .ms-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Secondary Row (Clean Level-1 cards with flat tonal rows inside) */
+    .goal-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .goal-split { grid-template-columns: 1fr; } }
+    .mini-goal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .mini-goal-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+    .mini-steps { display: flex; flex-direction: column; gap: 7px; }
+    .mini-step {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; padding: 8px 10px; border-radius: 6px;
+      background: var(--recessed); color: var(--muted);
+    }
+    .mini-step.done span:first-child { text-decoration: line-through; }
+    .mini-step.unblocked { background: var(--green-bg); color: var(--ink); font-weight: 600; }
+    .mini-step.now { background: var(--amber-bg); color: var(--ink); font-weight: 600; }
+    .step-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; color: var(--muted); }
+    .mini-step.unblocked .step-tag { color: var(--green); }
+    .mini-step.now .step-tag { color: var(--amber); }
+
+    /* Sprint Board Tab (Level-1 cards directly on canvas, zero side-tabs) */
+    .board-canvas { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 720px) { .board-canvas { grid-template-columns: 1fr; } }
+    .kcol { display: flex; flex-direction: column; gap: 9px; }
+    .kcol-head {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); padding: 0 2px 6px; border-bottom: 1px solid var(--border);
+    }
+    .kcard {
+      background: var(--recessed); border: 1px solid transparent; border-radius: 8px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .kcard.fresh {
+      background: var(--surface); border: 1.5px solid var(--accent-border);
+      box-shadow: var(--shadow-spot);
+    }
+    .kcard.done-card .kcard-title { text-decoration: line-through; color: var(--muted); }
+    .kcard-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+    .prio { padding: 2px 7px; border-radius: 4px; background: var(--surface); color: var(--ink); }
+    .prio-p0 { background: var(--accent-solid); color: var(--on-solid); }
+    .kcard-title { font-size: 13.5px; font-weight: 700; line-height: 1.32; color: var(--ink); }
+    .kcard-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .mini-act {
+      padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="scrubber">
+    <div class="scrubber-left">
+      <button id="playBtn" class="play-btn" type="button">▶ Play week</button>
+      <div id="scenePills" class="scene-pills"></div>
+    </div>
+    <button id="themeBtn" class="theme-btn" type="button" title="Toggle light/dark">◐ Theme</button>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="scene-banner">
+      <h1 id="sceneHeadline" class="scene-headline"></h1>
+      <div class="scene-hint">Click <strong>▶ Play week</strong>, try steering in chat, or switch to the <strong>Sprint 15 Board</strong> and glide cards manually.</div>
+    </div>
+
+    <div class="workspace">
+      <section class="ai-pane">
+        <div class="pane-head">
+          <span>Planning Partner</span>
+          <span class="sync-chip">Synced</span>
+        </div>
+        <div id="chatFeed" class="chat-feed"></div>
+        <div class="steer-bar">
+          <div class="steer-label">Steer in plain English</div>
+          <div id="steerActions" class="steer-actions"></div>
+        </div>
+      </section>
+
+      <section class="main-pane">
+        <div class="pane-head">
+          <span id="rightTitle">Objectives, Projects &amp; What You Achieved</span>
+          <div class="view-tabs">
+            <button id="tabOutcomes" class="vtab active" type="button">Objectives</button>
+            <button id="tabBoard" class="vtab" type="button">Sprint 15 Board</button>
+          </div>
+        </div>
+
+        <div id="winRibbon" class="win-ribbon"></div>
+        <div id="rightCanvas"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SCENES = [
+      {
+        id: 'mon-checkin',
+        pill: '1. Monday check-in',
+        time: 'Mon 09:00',
+        headline: 'Monday 09:00 — See what you achieved, where your big goals stand, and what comes next',
+        view: 'outcomes',
+        winHtml: '<div><span class="win-tag">Achieved last week</span>Shipped <strong>Stripe webhook retries</strong> and Maya merged invoice PDFs.</div><span class="delta-pill">+18% Billing V2</span>',
+        pct: 64,
+        milestones: [
+          { state: 'done', label: '✓ Shipped', name: 'Plan & seat pricing', sub: 'Completed Nov' },
+          { state: 'done', label: '✓ Last week', name: 'Webhook retries & PDFs', sub: 'PR #218 + Maya #219' },
+          { state: 'now',  label: 'NEXT UP',  name: 'Proration & Tax checks', sub: 'This week\'s main push' },
+          { state: 'todo', label: 'Remaining',  name: 'Rollout guide & Launch', sub: 'Target: next week' }
+        ],
+        personalSteps: [
+          { state: 'done', text: 'Shipped visual alignment skills v1', tag: 'Done' },
+          { state: 'now',  text: 'Publish interactive demo & README', tag: 'This week' },
+          { state: 'todo', text: 'Write launch post on visual specs', tag: 'Up next' }
+        ],
+        teamSignals: [
+          { state: 'unblocked', text: 'Maya merged invoice PDFs (#219) — tax unblocked', tag: 'Unblocked' },
+          { state: 'now',  text: 'Infra key rotation open — hold launch till Wed', tag: 'Waiting' },
+          { state: 'todo', text: 'Clean legacy staging flags (low leverage vs launch)', tag: 'Park?' }
+        ],
+        messages: [
+          { type: 'user', text: 'Morning — where are we at, and what should I focus on this week?' },
+          {
+            type: 'ai',
+            html: '<p>Strong week last week — your <strong>webhook retries</strong> plus <strong>Maya landing invoice PDFs on Friday</strong> pushed <strong>Self-Serve Billing V2</strong> to <strong>64%</strong> and unblocked your tax check.</p><p>Infra\'s production key rotation is still open until Wednesday, so hold off on rollout prep. Best focus first: finish <strong>mid-cycle proration</strong> and the <strong>VAT tax check</strong>.</p>',
+            ticketNote: 'Drafted 2 tickets on Sprint 15 and closed last week\'s sprint.'
+          }
+        ],
+        steers: [
+          { id: 'pull-rollout', label: '"Pull rollout guide forward too, park staging cleanup"' },
+          { id: 'see-board', label: 'Inspect Sprint 15 tickets →' }
+        ],
+        cards: [
+          { id: 'c1', col: 'todo', prio: 'P0', title: 'Implement mid-cycle seat proration', goal: 'Billing V2 · M3', tag: 'AUTO-DRAFTED', fresh: true },
+          { id: 'c2', col: 'todo', prio: 'P0', title: 'Verify EU VAT tax calculations', goal: 'Billing V2 · M3', tag: 'UNBLOCKED', fresh: true },
+          { id: 'c3', col: 'todo', prio: 'P2', title: 'Clean legacy staging flags', goal: 'Maintenance', tag: 'Carried' }
+        ]
+      },
+      {
+        id: 'mon-steer',
+        pill: '2. Steer the plan',
+        time: 'Mon 09:02',
+        headline: 'Monday 09:02 — Adjust the plan like talking to a teammate; tickets reshape behind the scenes',
+        view: 'outcomes',
+        winHtml: '<div><span class="win-tag">Plan updated</span><strong>Billing V2</strong> launch path tightened — rollout guide pulled in, staging cleanup parked.</div><span class="delta-pill">Launch path clear</span>',
+        pct: 64,
+        milestones: [
+          { state: 'done', label: '✓ Shipped', name: 'Plan & seat pricing', sub: 'Completed Nov' },
+          { state: 'done', label: '✓ Last week', name: 'Webhook retries & PDFs', sub: 'Merged Thu/Fri' },
+          { state: 'now',  label: 'THIS WEEK', name: 'Proration & Tax checks', sub: 'Top priority' },
+          { state: 'now',  label: 'PULLED IN', name: 'Customer rollout guide', sub: 'Added via your steer' }
+        ],
+        personalSteps: [
+          { state: 'done', text: 'Shipped visual alignment skills v1', tag: 'Done' },
+          { state: 'now',  text: 'Publish interactive demo & README', tag: 'This week' },
+          { state: 'todo', text: 'Write launch post on visual specs', tag: 'Up next' }
+        ],
+        teamSignals: [
+          { state: 'done', text: 'Clean legacy staging flags — parked deliberately', tag: 'Parked' },
+          { state: 'now',  text: 'Infra key rotation expected Wednesday morning', tag: 'Waiting' },
+          { state: 'unblocked', text: '10:00 team sync brief ready with launch milestones', tag: 'Ready' }
+        ],
+        messages: [
+          { type: 'user', text: 'Love that — park the staging cleanup so we stay focused, and pull the rollout guide forward so we can launch faster.' },
+          {
+            type: 'ai',
+            html: '<p>Makes total sense — keeps the whole week laser-focused on getting <strong>Self-Serve Billing V2</strong> launch-ready.</p><p>I moved the rollout guide into this week\'s plan, parked the staging cleanup, and updated your 10:00 sync brief.</p>',
+            ticketNote: 'Sprint 15 board synced automatically (3 focused tickets).'
+          }
+        ],
+        steers: [
+          { id: 'see-board', label: 'Open Sprint 15 board →' },
+          { id: 'jump-wed', label: 'Jump to Wednesday afternoon →' }
+        ],
+        cards: [
+          { id: 'c1', col: 'todo', prio: 'P0', title: 'Implement mid-cycle seat proration', goal: 'Billing V2 · M3', tag: 'Launch critical' },
+          { id: 'c2', col: 'todo', prio: 'P0', title: 'Verify EU VAT tax calculations', goal: 'Billing V2 · M3', tag: 'Launch critical' },
+          { id: 'c4', col: 'todo', prio: 'P1', title: 'Write customer rollout guide', goal: 'Billing V2 · M4', tag: 'PULLED IN', fresh: true }
+        ]
+      },
+      {
+        id: 'wed-progress',
+        pill: '3. Watch progress live',
+        time: 'Wed 15:00',
+        headline: 'Wednesday 15:00 — Progress climbs automatically as you ship, even when a surprise ask lands',
+        view: 'outcomes',
+        winHtml: '<div><span class="win-tag">New achievement</span><strong>Proration, VAT checks &amp; Infra keys all landed.</strong> One step left before launch.</div><span class="delta-pill">64% → 86%</span>',
+        pct: 86,
+        milestones: [
+          { state: 'done', label: '✓ Shipped', name: 'Plan & seat pricing', sub: 'Completed Nov' },
+          { state: 'done', label: '✓ Last week', name: 'Webhook retries & PDFs', sub: 'Merged Thu/Fri' },
+          { state: 'done', label: '✓ Shipped Wed', name: 'Proration & Tax checks', sub: 'Both PRs merged' },
+          { state: 'now',  label: 'FINAL STEP', name: 'Customer rollout guide', sub: 'Ready for Thu' }
+        ],
+        personalSteps: [
+          { state: 'done', text: 'Shipped visual alignment skills v1', tag: 'Done' },
+          { state: 'done', text: 'Published interactive demo & README', tag: 'Done Wed' },
+          { state: 'now',  text: 'Write launch post on visual specs', tag: 'Ready Fri' }
+        ],
+        teamSignals: [
+          { state: 'unblocked', text: 'Infra merged Stripe key rotation — rollout unblocked', tag: 'Unblocked' },
+          { state: 'now',  text: 'Sales asked for enterprise invoice export before Friday', tag: 'Absorbed' },
+          { state: 'todo', text: 'Maya ready to review rollout guide Thursday morning', tag: 'Teammate' }
+        ],
+        messages: [
+          { type: 'event', text: 'SYNC · Proration + VAT PRs merged · Infra ready' },
+          {
+            type: 'ai',
+            html: '<p>Huge progress — clearing proration + VAT AND <strong>Infra finishing key rotation</strong> bumped <strong>Billing V2 to 86%</strong>. You\'re one milestone from launch and Maya can review the guide tomorrow.</p><p>Sales also pinged about an enterprise CSV export by Friday — I logged a ticket in Sprint 15 and left the rollout guide queued for Thursday.</p>',
+            ticketNote: '2 tickets auto-closed to Done · 1 urgent ticket logged.'
+          }
+        ],
+        steers: [
+          { id: 'see-board', label: 'Open Sprint 15 board & glide a card →' },
+          { id: 'protect-thu', label: '"Protect Thursday morning for the rollout guide"' }
+        ],
+        cards: [
+          { id: 'c4', col: 'todo', prio: 'P1', title: 'Write customer rollout guide', goal: 'Billing V2 · M4', tag: 'Queued Thu' },
+          { id: 'c5', col: 'prog', prio: 'P0', title: 'Export enterprise invoice CSV for Sales', goal: 'Ad-hoc Sales', tag: 'LOGGED WED', fresh: true },
+          { id: 'c1', col: 'done', prio: 'P0', title: 'Implement mid-cycle seat proration', goal: 'Billing V2', tag: 'PR merged', done: true },
+          { id: 'c2', col: 'done', prio: 'P0', title: 'Verify EU VAT tax calculations', goal: 'Billing V2', tag: 'PR merged', done: true }
+        ]
+      }
+    ];
+
+    let sceneIdx = 0;
+    let lastPct = SCENES[0].pct;
+    let viewMode = 'outcomes';
+    let cards = [];
+    let messages = [];
+    let playTimer = null;
+
+    const scenePills = document.getElementById('scenePills');
+    const sceneHeadline = document.getElementById('sceneHeadline');
+    const chatFeed = document.getElementById('chatFeed');
+    const steerActions = document.getElementById('steerActions');
+    const winRibbon = document.getElementById('winRibbon');
+    const rightCanvas = document.getElementById('rightCanvas');
+    const rightTitle = document.getElementById('rightTitle');
+    const tabOutcomes = document.getElementById('tabOutcomes');
+    const tabBoard = document.getElementById('tabBoard');
+    const playBtn = document.getElementById('playBtn');
+
+    function transitionRender(fn) {
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(fn);
+      } else { fn(); }
+    }
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      document.documentElement.classList.toggle('dark', next === 'dark');
+    });
+    tabOutcomes.addEventListener('click', () => { stopPlay(); viewMode = 'outcomes'; transitionRender(renderRight); });
+    tabBoard.addEventListener('click', () => { stopPlay(); viewMode = 'board'; transitionRender(renderRight); });
+
+    function loadScene(idx, animate = true) {
+      sceneIdx = idx;
+      const s = SCENES[idx];
+      viewMode = s.view;
+      cards = s.cards.map(c => ({ ...c }));
+      messages = s.messages.map(m => ({ ...m }));
+      if (animate) transitionRender(renderAll);
+      else renderAll();
+    }
+
+    function renderPills() {
+      scenePills.innerHTML = SCENES.map((s, i) => `
+        <button type="button" class="scene-pill ${i === sceneIdx ? 'active' : ''}" data-idx="${i}">
+          <span class="scene-time">${s.time}</span> ${s.pill}
+        </button>
+      `).join('');
+      scenePills.querySelectorAll('.scene-pill').forEach(b => b.addEventListener('click', () => { stopPlay(); loadScene(Number(b.dataset.idx)); }));
+    }
+
+    function renderChat() {
+      chatFeed.innerHTML = messages.map(m => {
+        if (m.type === 'user') return `<div class="msg msg-user"><div class="msg-who">You</div>${m.text}</div>`;
+        if (m.type === 'event') return `<div class="msg msg-event"><span>${m.text}</span><span>AUTO</span></div>`;
+        return `<div class="msg msg-ai"><div class="msg-who">Planning Partner</div>${m.html}${m.ticketNote ? `<div class="ticket-foot">${m.ticketNote}</div>` : ''}</div>`;
+      }).join('');
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function renderSteers() {
+      steerActions.innerHTML = SCENES[sceneIdx].steers.map(st => `<button type="button" class="steer-chip" data-steer="${st.id}">${st.label}</button>`).join('');
+      steerActions.querySelectorAll('.steer-chip').forEach(btn => btn.addEventListener('click', () => handleSteer(btn.dataset.steer, btn)));
+    }
+
+    function handleSteer(id, btn) {
+      stopPlay();
+      if (id === 'pull-rollout') { loadScene(1); return; }
+      if (id === 'jump-wed') { loadScene(2); return; }
+      if (id === 'see-board') { viewMode = 'board'; transitionRender(renderRight); return; }
+      if (id === 'protect-thu') {
+        messages.push({ type: 'user', text: 'Protect Thursday morning for the rollout guide.' });
+        messages.push({ type: 'ai', html: '<p>Noted — I\'ll keep Thursday morning focused on <strong>Customer rollout guide</strong> so Billing V2 hits 100% before Friday.</p>' });
+        btn.classList.add('used');
+        renderChat();
+      }
+    }
+
+    function manualMoveCard(cardId) {
+      stopPlay();
+      const c = cards.find(x => x.id === cardId);
+      if (!c) return;
+      const order = ['todo', 'prog', 'done'];
+      const nextCol = order[(order.indexOf(c.col) + 1) % order.length];
+      c.col = nextCol;
+      c.done = (nextCol === 'done');
+      c.tag = 'MOVED MANUALLY';
+      c.fresh = true;
+      const colNames = { todo: 'Todo', prog: 'In Progress', done: 'Done' };
+      messages.push({ type: 'ai', html: `<p>Saw you move <strong>${c.title}</strong> to <strong>${colNames[nextCol]}</strong> — updated project progress and the plan to match your manual call.</p>` });
+      transitionRender(() => { renderChat(); renderRight(); });
+    }
+
+    function renderRight() {
+      const s = SCENES[sceneIdx];
+      tabOutcomes.classList.toggle('active', viewMode === 'outcomes');
+      tabBoard.classList.toggle('active', viewMode === 'board');
+      rightTitle.textContent = viewMode === 'outcomes' ? 'Objectives, Projects & What You Achieved' : 'Sprint 15 Board (Auto-Maintained Underneath)';
+      winRibbon.innerHTML = s.winHtml;
+
+      if (viewMode === 'outcomes') {
+        rightCanvas.className = 'outcomes-canvas';
+        rightCanvas.innerHTML = `
+          <div class="objective-card">
+            <div class="obj-top">
+              <div>
+                <div class="obj-kicker">Main Team Objective · Growth Engineering</div>
+                <div class="obj-title">Launch Self-Serve Billing V2 to all customers</div>
+                <div class="obj-why">So teams can upgrade seats and download VAT invoices without manual support tickets.</div>
+              </div>
+              <div class="pct-block">
+                <div class="pct-bar"><div class="pct-fill" style="width:${lastPct}%"></div></div>
+                <span class="pct-big">${s.pct}%</span>
+              </div>
+            </div>
+            <div class="runway">
+              ${s.milestones.map((m, i) => `
+                <div class="ms ${m.state === 'done' ? 'ms-done' : m.state === 'now' ? 'ms-now' : 'ms-todo'}" style="view-transition-name: ms-slot-${i}">
+                  <div class="ms-state">${m.label}</div>
+                  <div class="ms-name">${m.name}</div>
+                  <div class="ms-sub">${m.sub}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="goal-split">
+            <div class="mini-goal">
+              <div class="mini-goal-head">
+                <div>
+                  <div class="obj-kicker" style="color:var(--muted);">Personal Goal</div>
+                  <div style="font-size:15px;font-weight:700;margin-top:2px;">Build open-source visual AI skills</div>
+                </div>
+                <span class="step-tag">Active</span>
+              </div>
+              <div class="mini-steps">
+                ${s.personalSteps.map(st => `
+                  <div class="mini-step ${st.state}">
+                    <span>${st.text}</span>
+                    <span class="step-tag">${st.tag}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mini-goal">
+              <div class="mini-goal-head">
+                <div>
+                  <div class="obj-kicker" style="color:var(--muted);">Teammates &amp; Dependencies</div>
+                  <div style="font-size:15px;font-weight:700;margin-top:2px;">Other people's work shaping your week</div>
+                </div>
+              </div>
+              <div class="mini-steps">
+                ${s.teamSignals.map(n => `
+                  <div class="mini-step ${n.state}">
+                    <span>${n.text}</span>
+                    <span class="step-tag">${n.tag}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        const fill = rightCanvas.querySelector('.pct-fill');
+        if (fill) {
+          requestAnimationFrame(() => { fill.style.width = s.pct + '%'; });
+        }
+        lastPct = s.pct;
+        return;
+      }
+
+      rightCanvas.className = 'board-canvas';
+      const cols = [
+        { key: 'todo', label: 'Todo' },
+        { key: 'prog', label: 'In Progress' },
+        { key: 'done', label: 'Done' }
+      ];
+      rightCanvas.innerHTML = cols.map(col => {
+        const list = cards.filter(c => c.col === col.key);
+        return `
+          <div class="kcol">
+            <div class="kcol-head"><span>${col.label}</span><span>${list.length}</span></div>
+            ${list.length === 0 ? `<div style="font-size:13px;color:var(--muted);padding:10px 4px;">Empty</div>` : list.map(c => `
+              <div class="kcard ${c.fresh ? 'fresh' : ''} ${c.done ? 'done-card' : ''}" style="view-transition-name: card-${c.id}">
+                <div class="kcard-top">
+                  <span class="prio ${c.prio === 'P0' ? 'prio-p0' : ''}">${c.prio}</span>
+                  <span style="color:var(--accent);">${c.tag}</span>
+                </div>
+                <div class="kcard-title">${c.title}</div>
+                <div class="kcard-foot">
+                  <span>↗ ${c.goal}</span>
+                  <button type="button" class="mini-act" data-move="${c.id}">Move →</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      rightCanvas.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => manualMoveCard(btn.dataset.move)));
+    }
+
+    function renderAll() {
+      sceneHeadline.textContent = SCENES[sceneIdx].headline;
+      renderPills(); renderChat(); renderSteers(); renderRight();
+    }
+
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      playBtn.classList.remove('playing');
+      playBtn.textContent = '▶ Play week';
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (playTimer) { stopPlay(); return; }
+      playBtn.classList.add('playing');
+      playBtn.textContent = '⏸ Playing...';
+      if (sceneIdx === SCENES.length - 1) loadScene(0);
+      playTimer = setInterval(() => {
+        if (sceneIdx < SCENES.length - 1) loadScene(sceneIdx + 1);
+        else stopPlay();
+      }, 3200);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight') { stopPlay(); loadScene((sceneIdx + 1) % SCENES.length); }
+      if (e.key === 'ArrowLeft')  { stopPlay(); loadScene((sceneIdx - 1 + SCENES.length) % SCENES.length); }
+    });
+
+    // Live reload when served via scripts/serve.py
+    let knownVersion = null;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const poll = async () => {
+        if (document.hidden) return;
+        try {
+          const res = await fetch('/api/version', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (knownVersion !== null && data.version !== knownVersion) { location.reload(); return; }
+          knownVersion = data.version;
+        } catch (_) {}
+      };
+      poll();
+      setInterval(poll, 900);
+    }
+
+    loadScene(0, false);
+  </script>
+</body>
+</html>

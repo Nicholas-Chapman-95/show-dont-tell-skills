@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How show-dont-tell-skills Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style id="sdt-primitives">
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+
+      --accent: #c2410c;
+      --accent-bg: #fff7ed;
+      --accent-border: #ea580c;
+      --accent-solid: #c2410c;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-solid: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --on-solid: #ffffff;
+      --user-bubble-bg: #0f172a;
+      --user-bubble-ink: #ffffff;
+
+      --shadow-spot: 0 10px 28px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #293548;
+      --border-soft: #1f293a;
+
+      --accent: #f97316;
+      --accent-bg: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.55);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.5);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.5);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.5);
+      --user-bubble-bg: #1e293b;
+      --user-bubble-ink: #f8fafc;
+      --shadow-spot: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    ::view-transition-group(*) { animation-duration: 360ms; animation-timing-function: var(--ease-out); }
+    ::view-transition-group(sdt-chrome) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--recessed); color: var(--ink); }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    :is(button, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Razor-Thin Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 10px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: #94a3b8; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .play-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 6px; border: 0; background: var(--accent-solid); color: var(--on-solid);
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .play-btn.playing { background: var(--green-solid); }
+    .nav-btn {
+      padding: 6px 11px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Top-Aligned Calm 2-Zone Shell */
+    .shell {
+      max-width: 1240px; margin: 0 auto; padding: 34px 28px 36px;
+      display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 44px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .shell { grid-template-columns: 1fr; gap: 24px; padding-top: 20px; } }
+
+    /* LEFT: Neutral Story Rail */
+    .story-rail { display: flex; flex-direction: column; gap: 6px; }
+    .story-item {
+      width: 100%; text-align: left; border: 1px solid transparent;
+      border-radius: 10px; padding: 10px 14px;
+      background: transparent; color: var(--muted);
+      cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    }
+    .story-item:hover:not(.active) { background: var(--recessed); color: var(--ink); }
+    .story-item.active {
+      background: var(--surface); color: var(--ink); border-color: var(--border);
+      padding: 18px 20px; cursor: default;
+    }
+    .story-row { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+      background: var(--recessed); color: var(--muted);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .story-item.active .step-num { background: var(--chrome); color: #ffffff; }
+    .story-label { font-size: 14px; font-weight: 600; }
+    .story-item.active .story-label { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .skill-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); }
+    .story-point { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.28; max-width: 30ch; }
+    .story-body { font-size: 14px; color: var(--muted); line-height: 1.52; max-width: 34ch; }
+    .story-body strong { color: var(--ink); }
+    .story-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-top: 10px; border-top: 1px solid var(--border-soft);
+    }
+    .step-counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .step-next {
+      padding: 7px 14px; border-radius: 7px; border: 0;
+      background: var(--chrome); color: #ffffff;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+
+    /* RIGHT: Persistent 3-Piece Stage (Chat | Live Browser | Saved Spec Folder) */
+    .stage { display: flex; flex-direction: column; gap: 18px; }
+    .layout-stack { display: flex; flex-direction: column; gap: 18px; }
+    .layout-split { display: grid; grid-template-columns: 265px 1fr; gap: 20px; align-items: start; }
+    .layout-chat-focus { display: grid; grid-template-columns: 1fr 265px; gap: 20px; align-items: start; }
+    .layout-grill-focus { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) {
+      .layout-split, .layout-chat-focus, .layout-grill-focus { grid-template-columns: 1fr; }
+    }
+
+    /* Strictly ONE .spotlight per step */
+    .actor {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .actor.spotlight { border: 2px solid var(--accent-border); box-shadow: var(--shadow-spot); }
+    .actor.spotlight-green { border: 2px solid var(--green-border); box-shadow: var(--shadow-spot); }
+    .actor.recessed { background: var(--recessed); border-color: transparent; box-shadow: none; color: var(--muted); }
+    .actor-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .actor.recessed .actor-head { border-bottom-color: var(--border); }
+    .actor-title { color: var(--ink); font-size: 13px; font-weight: 700; }
+    .actor.recessed .actor-title { color: var(--muted); }
+
+    /* Step 1: Plain-English Opening */
+    .brief-rows { display: flex; flex-direction: column; gap: 10px; }
+    .brief-row {
+      display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: baseline;
+      padding: 11px 14px; border-radius: 8px; background: var(--recessed);
+    }
+    @media (max-width: 600px) { .brief-row { grid-template-columns: 1fr; gap: 4px; } }
+    .brief-row.brief-problem { background: var(--red-bg); }
+    .brief-key { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .brief-row.brief-problem .brief-key { color: var(--red); }
+    .brief-val { font-size: 14px; color: var(--ink); max-width: 60ch; }
+
+    .pillars-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .pillars-grid { grid-template-columns: 1fr; } }
+    .pillar-tile {
+      border-radius: var(--radius); padding: 16px 18px;
+      background: var(--recessed); border: 1px solid transparent;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .pillar-k { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--muted); }
+    .pillar-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .pillar-desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+
+    /* Chat Bubbles */
+    .bubble { padding: 11px 14px; border-radius: 9px; font-size: 14px; line-height: 1.48; }
+    .bubble-user { background: var(--user-bubble-bg); color: var(--user-bubble-ink); }
+    .bubble-ai { background: var(--recessed); color: var(--ink); }
+    .actor.recessed .bubble-ai, .actor.recessed .bubble-user { background: var(--canvas); color: var(--muted); }
+
+    /* Saved Project Folder List */
+    .file-tree { display: flex; flex-direction: column; gap: 8px; }
+    .file-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; border-radius: 8px;
+      background: var(--recessed); font-size: 13.5px; color: var(--muted);
+    }
+    .file-row strong { color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; }
+    .file-row.f-active { background: var(--accent-bg); color: var(--ink); }
+    .file-row.f-done { background: var(--green-bg); color: var(--ink); }
+    .file-note { font-size: 13px; color: var(--muted); text-align: right; }
+    .file-row.f-active .file-note { color: var(--accent); font-weight: 600; }
+    .file-row.f-done .file-note { color: var(--green); font-weight: 600; }
+
+    .folder-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 15px; border-radius: 10px; background: var(--recessed);
+      font-size: 13px; color: var(--muted);
+    }
+    .folder-strip strong { color: var(--ink); }
+
+    /* Interactive Happy-Path Mockup Box */
+    .proto-box {
+      padding: 16px 18px; border-radius: 9px; background: var(--recessed);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .proto-box.proto-live { background: var(--green-bg); }
+    .proto-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .proto-label { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .proto-state { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .proto-box.proto-live .proto-state { color: var(--green); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn-primary {
+      padding: 9px 15px; border-radius: 7px; border: 0;
+      background: var(--accent-solid); color: var(--on-solid);
+      font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary.done { background: var(--green-solid); }
+    .btn-choice {
+      padding: 8px 14px; border-radius: 7px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-choice:hover { border-color: var(--accent-border); color: var(--accent); }
+    .btn-choice.picked { background: var(--green-solid); border-color: var(--green-solid); color: var(--on-solid); }
+
+    /* Side-by-Side A vs B directly on canvas */
+    .ab-stage { display: flex; flex-direction: column; gap: 14px; }
+    .ab-stage-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .ab-stage-title { color: var(--ink); font-size: 13px; font-weight: 700; }
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 680px) { .ab-grid { grid-template-columns: 1fr; } }
+    .ab-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .ab-card.ab-spot { border: 2px solid var(--green-border); box-shadow: var(--shadow-spot); }
+    .ab-card.ab-dim { background: var(--recessed); border-color: transparent; box-shadow: none; }
+    .ab-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ab-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+    .letter {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--chrome); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ab-spot .letter { background: var(--green-solid); }
+    .badge {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 5px; text-transform: uppercase;
+    }
+    .badge-red { background: var(--red-solid); color: var(--on-solid); }
+    .badge-green { background: var(--green-solid); color: var(--on-solid); }
+    .muted-note { font-size: 13.5px; color: var(--muted); }
+
+    .example-link-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 13px 16px; border-radius: 10px; background: var(--recessed);
+      font-size: 13.5px; color: var(--muted);
+    }
+    .example-link-bar strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>show-dont-tell-skills</span>
+      <span class="brand-sub">How it works in 3 clear steps</span>
+    </div>
+    <div class="top-controls">
+      <button id="playBtn" class="play-btn" type="button">▶ Play walkthrough</button>
+      <button id="prevBtn" class="nav-btn" type="button">←</button>
+      <button id="nextBtn" class="nav-btn" type="button">→</button>
+      <button id="themeBtn" class="nav-btn" type="button" title="Toggle light/dark">◐</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav id="storyRail" class="story-rail" aria-label="Walkthrough steps"></nav>
+    <section id="stage" class="stage" aria-live="polite"></section>
+  </main>
+
+  <script id="sdt-runtime">
+    (function () {
+      const BEATS = [
+        {
+          id: 'why',
+          short: 'Why this exists',
+          skill: 'ai-alignment-with-visuals',
+          point: 'Agree on what you want before writing any code.',
+          body: 'In text chat, it is easy to say "sounds good" while picturing two different things. These skills walk you through <strong>3 simple steps</strong> using one live browser tab.'
+        },
+        {
+          id: 'vision',
+          short: 'Agree on the goal',
+          skill: 'vision-simulator-with-visuals',
+          point: 'Mock up the happy path so you can react to something real.',
+          body: 'Instead of reading bullet points, you click through a quick prototype. That gives you an instant chance to say <strong>"actually, that is not how I pictured it"</strong> before getting into details.'
+        },
+        {
+          id: 'chat-rule',
+          short: 'Quick questions stay in chat',
+          skill: 'grill-with-visuals',
+          point: 'Simple yes/no or number questions stay in plain chat.',
+          body: 'Once the goal feels right, the AI starts ironing out the details. For simple choices, your browser stays quiet — answer in two lines and keep moving.'
+        },
+        {
+          id: 'grill',
+          short: 'Iron out tricky trade-offs',
+          skill: 'grill-with-visuals',
+          point: 'When two options look or behave differently, compare them side by side.',
+          body: 'Your same browser tab updates automatically with Option A vs. Option B so you can spot the difference in seconds, pick one, and move to the next question.'
+        },
+        {
+          id: 'summary',
+          short: 'Share the final spec',
+          skill: 'alignment-overview-with-visuals',
+          point: 'Finish with a clear summary of the outcome and spec to build against.',
+          body: 'Everything you agreed on — the happy path, your chat answers, and your visual picks — lands in one neat folder anyone can open later without scrolling through chat.'
+        }
+      ];
+
+      const state = {
+        beat: 0,
+        visionClicked: false,
+        chatAnswer: '5',
+        chatAnswered: false,
+        grillPick: 'B'
+      };
+
+      const SDT = (window.SDT = {
+        transition(fn) {
+          if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(fn);
+          } else { fn(); }
+        }
+      });
+
+      const THEME_KEY = 'sdt-theme';
+      const applyTheme = (t) => {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      };
+      try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch (_) {}
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      });
+
+      let playTimer = null;
+      const playBtn = document.getElementById('playBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const storyRail = document.getElementById('storyRail');
+      const stage = document.getElementById('stage');
+
+      function stopPlay() {
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        playBtn.classList.remove('playing');
+        playBtn.textContent = '▶ Play walkthrough';
+      }
+
+      function renderRail() {
+        storyRail.innerHTML = BEATS.map((b, i) => {
+          const isActive = i === state.beat;
+          const nextText = i < BEATS.length - 1 ? 'Next →' : '↺ Replay';
+          return `
+            <div class="story-item ${isActive ? 'active' : ''}" role="button" tabindex="0" data-beat="${i}" ${isActive ? 'style="view-transition-name: active-story;"' : ''}>
+              <div class="story-row">
+                <span class="step-num">${i + 1}</span>
+                <span class="story-label">${b.short}</span>
+              </div>
+              ${isActive ? `
+                <div class="skill-name">${b.skill}</div>
+                <h1 class="story-point">${b.point}</h1>
+                <p class="story-body">${b.body}</p>
+                <div class="story-foot">
+                  <span class="step-counter">Step ${i + 1} of ${BEATS.length}</span>
+                  <button type="button" class="step-next" data-next-step="1">${nextText}</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* Step 1 — Plain-English Setup + The 3 Simple Pieces */
+      function renderWhy() {
+        stage.innerHTML = `
+          <div class="layout-stack">
+            <div class="actor spotlight">
+              <div class="actor-head">
+                <span class="actor-title">Why visualize before building</span>
+                <span>Before writing tickets or code</span>
+              </div>
+              <div class="brief-rows">
+                <div class="brief-row">
+                  <span class="brief-key">Situation</span>
+                  <span class="brief-val">You have a new feature, workflow, or technical change you want to design with an AI assistant.</span>
+                </div>
+                <div class="brief-row brief-problem">
+                  <span class="brief-key">Problem</span>
+                  <span class="brief-val">In plain text chat, you and the AI can agree on the exact same words while picturing completely different results — so you only catch the misunderstanding after code is written.</span>
+                </div>
+                <div class="brief-row">
+                  <span class="brief-key">Goal</span>
+                  <span class="brief-val"><strong>1.</strong> Prototype the happy path to align on the goal → <strong>2.</strong> Grill the tricky details → <strong>3.</strong> Walk away with a clear visual summary and spec to build against.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pillars-grid">
+              <div class="pillar-tile" style="view-transition-name: actor-chat;">
+                <span class="pillar-k">1 · Chat</span>
+                <div class="pillar-title">Your conversation</div>
+                <div class="pillar-desc">Share your goal, steer the prototype, and answer simple questions fast.</div>
+              </div>
+              <div class="pillar-tile" style="view-transition-name: actor-browser;">
+                <span class="pillar-k">2 · One Browser Tab</span>
+                <div class="pillar-title">localhost:8765/</div>
+                <div class="pillar-desc">Updates live as you move from prototype to trade-offs to final summary.</div>
+              </div>
+              <div class="pillar-tile" style="view-transition-name: actor-folder;">
+                <span class="pillar-k">3 · Project Folder</span>
+                <div class="pillar-title">Saved spec &amp; decisions</div>
+                <div class="pillar-desc">Keeps every decision and walkthrough organized for teammates to read later.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* Step 2 — 1. Agree on the Goal (Happy-Path Prototype) */
+      function renderVision() {
+        stage.innerHTML = `
+          <div class="layout-stack">
+            <div class="layout-split">
+              <div class="actor recessed" style="view-transition-name: actor-chat;">
+                <div class="actor-head">
+                  <span class="actor-title">Chat</span>
+                  <span>Align on the goal</span>
+                </div>
+                <div class="bubble bubble-user">"Here is roughly what I want to build..."</div>
+                <div class="bubble bubble-ai">"I mocked up the happy path on the right. Click through it — is this how you pictured it?"</div>
+                ${state.visionClicked ? `<div class="bubble bubble-user">"Yes, that is the goal — let's work through the details."</div>` : ''}
+              </div>
+
+              <div class="actor spotlight" style="view-transition-name: actor-browser;">
+                <div class="actor-head">
+                  <span class="actor-title">localhost:8765/</span>
+                  <span>Happy-path mockup</span>
+                </div>
+                <div class="proto-box ${state.visionClicked ? 'proto-live' : ''}">
+                  <div class="proto-row">
+                    <span class="proto-label">Interactive happy-path prototype</span>
+                    <span class="proto-state">${state.visionClicked ? 'Goal aligned' : 'Try clicking below'}</span>
+                  </div>
+                  <div class="muted-note">Seeing the real flow makes it obvious right away whether you and the AI share the same vision — or need to adjust course.</div>
+                  <div class="btn-row">
+                    <button type="button" class="btn-primary ${state.visionClicked ? 'done' : ''}" data-act="vision-click">
+                      ${state.visionClicked ? '✓ Looks right — Reset' : '▶ Try the happy path'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="folder-strip" style="view-transition-name: actor-folder;">
+              <span><strong>Saved in your project folder:</strong> <code>01-vision/vision.html</code></span>
+              <span>One tab · updates live</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* Step 3 — 2a. Quick Questions Stay in Chat */
+      function renderChatRule() {
+        stage.innerHTML = `
+          <div class="layout-stack">
+            <div class="layout-chat-focus">
+              <div class="actor spotlight" style="view-transition-name: actor-chat;">
+                <div class="actor-head">
+                  <span class="actor-title">Chat</span>
+                  <span>Simple question</span>
+                </div>
+                <div class="bubble bubble-ai">Before comparing layouts, one quick detail: should the default limit be <strong>5</strong> or <strong>15</strong>?</div>
+                ${state.chatAnswered ? `<div class="bubble bubble-user">Go with ${state.chatAnswer}.</div>` : ''}
+                <div class="btn-row">
+                  <button type="button" class="btn-choice ${state.chatAnswered && state.chatAnswer === '5' ? 'picked' : ''}" data-chat="5">Go with 5</button>
+                  <button type="button" class="btn-choice ${state.chatAnswered && state.chatAnswer === '15' ? 'picked' : ''}" data-chat="15">Go with 15</button>
+                </div>
+              </div>
+
+              <div class="actor recessed" style="view-transition-name: actor-browser;">
+                <div class="actor-head">
+                  <span class="actor-title">localhost:8765/</span>
+                  <span>Quiet</span>
+                </div>
+                <div class="muted-note">No new visual needed — simple numbers and yes/no calls stay right in chat.</div>
+              </div>
+            </div>
+
+            <div class="folder-strip" style="view-transition-name: actor-folder;">
+              <span><strong>Logged in <code>DECISIONS.md</code>:</strong> Default limit${state.chatAnswered ? ` = ${state.chatAnswer}` : ''} (answered in chat)</span>
+              <span>Browser stays quiet</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* Step 4 — 2b. Iron Out Tricky Trade-Offs Side by Side */
+      function renderGrill() {
+        const isA = state.grillPick === 'A';
+        const isB = state.grillPick === 'B';
+        stage.innerHTML = `
+          <div class="layout-stack">
+            <div class="layout-grill-focus">
+              <div class="actor recessed" style="view-transition-name: actor-chat;">
+                <div class="actor-head">
+                  <span class="actor-title">Chat</span>
+                  <span>1 detail at a time</span>
+                </div>
+                <div class="bubble bubble-ai">Now for a tricky edge case — compare Option A and Option B on your tab. Which way should it work?</div>
+                <div class="bubble bubble-user">Let's go with Option ${state.grillPick}.</div>
+              </div>
+
+              <div class="ab-stage" style="view-transition-name: actor-browser;">
+                <div class="ab-stage-head">
+                  <span class="ab-stage-title">localhost:8765/ · Side-by-side comparison</span>
+                  <span>Same browser tab</span>
+                </div>
+                <div class="ab-grid">
+                  <div class="ab-card ${isA ? 'ab-spot' : 'ab-dim'}" style="view-transition-name: opt-a;">
+                    <div class="ab-head">
+                      <span class="ab-title"><span class="letter">A</span> Strict rule</span>
+                      <span class="badge badge-red">Trade-off</span>
+                    </div>
+                    <div class="muted-note">Shows the exact screen or consequence so you see the downside right away.</div>
+                    <button type="button" class="btn-choice ${isA ? 'picked' : ''}" data-pick="A">${isA ? '✓ Picked A' : 'Pick A'}</button>
+                  </div>
+
+                  <div class="ab-card ${isB ? 'ab-spot' : 'ab-dim'}" style="view-transition-name: opt-b;">
+                    <div class="ab-head">
+                      <span class="ab-title"><span class="letter">B</span> Graceful fallback</span>
+                      <span class="badge badge-green">Recommended</span>
+                    </div>
+                    <div class="muted-note">Shows the smoother experience right next to A so the choice takes 2 seconds.</div>
+                    <button type="button" class="btn-choice ${isB ? 'picked' : ''}" data-pick="B">${isB ? '✓ Picked B' : 'Pick B'}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="folder-strip" style="view-transition-name: actor-folder;">
+              <span><strong>Logged in <code>DECISIONS.md</code>:</strong> Option ${state.grillPick} chosen</span>
+              <span>Move to the next open question</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* Step 5 — 3. Present the Summary + Spec to Execute Against */
+      function renderSummary() {
+        stage.innerHTML = `
+          <div class="layout-stack">
+            <div class="actor spotlight-green" style="view-transition-name: actor-folder;">
+              <div class="actor-head">
+                <span class="actor-title">Your finished alignment package</span>
+                <span>Ready to build against</span>
+              </div>
+              <div class="file-tree">
+                <div class="file-row f-active">
+                  <strong>03-overview/overview.html</strong>
+                  <span class="file-note">Visual summary of the outcome &amp; how the whole system works</span>
+                </div>
+                <div class="file-row f-done">
+                  <strong>02-grill/DECISIONS.md</strong>
+                  <span class="file-note">Every detail agreed in chat and side-by-side comparisons</span>
+                </div>
+                <div class="file-row f-done">
+                  <strong>01-vision/vision.html</strong>
+                  <span class="file-note">The original happy-path mockup you aligned on</span>
+                </div>
+                <div class="file-row">
+                  <strong>CONTEXT.md</strong>
+                  <span class="file-note">Quick index so any teammate or AI can pick up where you left off</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="example-link-bar" style="view-transition-name: actor-browser;">
+              <span><strong>Want to see this applied to a real feature?</strong> Open the separate example walkthrough.</span>
+              <a href="../vision-simulator-demo/vision.html">See an example in action →</a>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        renderRail();
+        if (state.beat === 0) renderWhy();
+        else if (state.beat === 1) renderVision();
+        else if (state.beat === 2) renderChatRule();
+        else if (state.beat === 3) renderGrill();
+        else renderSummary();
+        bindEvents();
+      }
+
+      function bindEvents() {
+        storyRail.querySelectorAll('[data-beat]').forEach(el => {
+          const idx = Number(el.dataset.beat);
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-next-step]') || idx === state.beat) return;
+            stopPlay(); goBeat(idx);
+          });
+          el.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && idx !== state.beat) {
+              e.preventDefault(); stopPlay(); goBeat(idx);
+            }
+          });
+        });
+
+        const nextStepBtn = storyRail.querySelector('[data-next-step]');
+        if (nextStepBtn) {
+          nextStepBtn.addEventListener('click', (e) => { e.stopPropagation(); stopPlay(); goBeat(state.beat + 1); });
+        }
+        stage.querySelectorAll('[data-act="vision-click"]').forEach(btn => {
+          btn.addEventListener('click', () => { stopPlay(); state.visionClicked = !state.visionClicked; SDT.transition(renderAll); });
+        });
+        stage.querySelectorAll('[data-chat]').forEach(btn => {
+          btn.addEventListener('click', () => { stopPlay(); state.chatAnswer = btn.dataset.chat; state.chatAnswered = true; SDT.transition(renderAll); });
+        });
+        stage.querySelectorAll('[data-pick]').forEach(btn => {
+          btn.addEventListener('click', () => { stopPlay(); state.grillPick = btn.dataset.pick; SDT.transition(renderAll); });
+        });
+      }
+
+      function goBeat(idx, animate = true) {
+        state.beat = (idx + BEATS.length) % BEATS.length;
+        if (animate) SDT.transition(renderAll);
+        else renderAll();
+      }
+
+      prevBtn.addEventListener('click', () => { stopPlay(); goBeat(state.beat - 1); });
+      nextBtn.addEventListener('click', () => { stopPlay(); goBeat(state.beat + 1); });
+
+      playBtn.addEventListener('click', () => {
+        if (playTimer) { stopPlay(); return; }
+        playBtn.classList.add('playing');
+        playBtn.textContent = '⏸ Playing...';
+        if (state.beat === BEATS.length - 1) goBeat(0);
+        playTimer = setInterval(() => {
+          if (state.beat < BEATS.length - 1) goBeat(state.beat + 1);
+          else stopPlay();
+        }, 3800);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { stopPlay(); goBeat(state.beat + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { stopPlay(); goBeat(state.beat - 1); }
+      });
+
+      let knownVersion = null;
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        const poll = async () => {
+          if (document.hidden) return;
+          try {
+            const res = await fetch('/api/version', { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (knownVersion !== null && data.version !== knownVersion) { location.reload(); return; }
+            knownVersion = data.version;
+          } catch (_) {}
+        };
+        poll();
+        setInterval(poll, 900);
+      }
+
+      goBeat(0, false);
+    })();
+  </script>
+</body>
+</html>

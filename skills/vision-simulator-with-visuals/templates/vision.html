@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}} — Vision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style id="sdt-primitives">
+    :root {
+      --canvas: #f2f4f7;
+      --surface: #ffffff;
+      --recessed: #e6ebf2;
+      --chrome: #0f172a;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #dce3ec;
+
+      --accent: #c2410c;
+      --accent-bg: #fff7ed;
+      --accent-border: #ea580c;
+      --accent-solid: #c2410c;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-solid: #b91c1c;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #d97706;
+      --amber-solid: #b45309;
+      --green: #15803d;
+      --green-bg: #ecfdf5;
+      --green-border: #16a34a;
+      --green-solid: #15803d;
+      --on-solid: #ffffff;
+      --user-bubble-bg: #0f172a;
+      --user-bubble-ink: #ffffff;
+
+      --shadow-spot: 0 10px 28px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0b0f17;
+      --surface: #131a26;
+      --recessed: #1a2333;
+      --chrome: #06090f;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #293548;
+      --border-soft: #1f293a;
+
+      --accent: #f97316;
+      --accent-bg: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.55);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.5);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.5);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --green-border: rgba(74, 222, 128, 0.5);
+      --user-bubble-bg: #1e293b;
+      --user-bubble-ink: #f8fafc;
+      --shadow-spot: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    ::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: var(--ease-out); }
+    ::view-transition-group(sdt-chrome) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--recessed); }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Razor-Thin Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      view-transition-name: sdt-chrome;
+      background: var(--chrome); color: #ffffff;
+      padding: 10px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .play-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 6px; border: 0; background: var(--accent-solid); color: var(--on-solid);
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .play-btn.playing { background: var(--green-solid); }
+    .nav-btn {
+      padding: 6px 11px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Top-Aligned Calm 2-Zone Shell (Quiet Story Rail Left | Single-Spotlight Stage Right) */
+    .shell {
+      max-width: 1220px; margin: 0 auto; padding: 34px 28px;
+      display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 44px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .shell { grid-template-columns: 1fr; gap: 24px; padding-top: 20px; } }
+
+    .story-rail { display: flex; flex-direction: column; gap: 6px; }
+    .story-item {
+      width: 100%; text-align: left; border: 1px solid transparent;
+      border-radius: 10px; padding: 10px 14px;
+      background: transparent; color: var(--muted);
+      cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    }
+    .story-item:hover:not(.active) { background: var(--recessed); color: var(--ink); }
+    .story-item.active {
+      background: var(--surface); color: var(--ink); border-color: var(--border);
+      padding: 18px 20px; cursor: default;
+    }
+    .story-row { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+      background: var(--recessed); color: var(--muted);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .story-item.active .step-num { background: var(--chrome); color: #ffffff; }
+    .story-label { font-size: 14px; font-weight: 600; }
+    .story-item.active .story-label { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .story-point { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.28; max-width: 30ch; }
+    .story-body { font-size: 14px; color: var(--muted); line-height: 1.52; max-width: 34ch; }
+    .story-body strong { color: var(--ink); }
+    .story-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-top: 10px; border-top: 1px solid var(--border-soft);
+    }
+    .step-counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .step-next {
+      padding: 7px 14px; border-radius: 7px; border: 0;
+      background: var(--chrome); color: #ffffff;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Stage & Persistent Actors (One-Spotlight Law) */
+    .stage { display: flex; flex-direction: column; gap: 18px; }
+    .actor {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .actor.spotlight { border: 2px solid var(--accent-border); box-shadow: var(--shadow-spot); }
+    .actor.spotlight-green { border: 2px solid var(--green-border); box-shadow: var(--shadow-spot); }
+    .actor.recessed { background: var(--recessed); border-color: transparent; box-shadow: none; color: var(--muted); }
+    .actor-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .actor-title { color: var(--ink); font-size: 13px; font-weight: 700; }
+
+    /* Step 1: Situation / Problem / Goal / Options Primitives */
+    .brief-rows { display: flex; flex-direction: column; gap: 10px; }
+    .brief-row {
+      display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: baseline;
+      padding: 11px 14px; border-radius: 8px; background: var(--recessed);
+    }
+    .brief-row.brief-problem { background: var(--red-bg); }
+    .brief-key { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .brief-row.brief-problem .brief-key { color: var(--red); }
+    .brief-val { font-size: 14px; color: var(--ink); max-width: 60ch; }
+    .options-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-tile {
+      border-radius: var(--radius); padding: 15px 17px;
+      background: var(--recessed); border: 1px solid transparent;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .opt-tile.opt-chosen { background: var(--surface); border: 2px solid var(--accent-border); box-shadow: var(--shadow-spot); }
+    .opt-tile-k { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--muted); }
+    .opt-tile.opt-chosen .opt-tile-k { color: var(--accent); }
+    .opt-tile-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .opt-tile-desc { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+
+    .btn-primary {
+      align-self: flex-start; padding: 9px 15px; border-radius: 7px; border: 0;
+      background: var(--accent-solid); color: var(--on-solid);
+      font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">{{TITLE}}</span>
+    <div class="top-controls">
+      <button id="playBtn" class="play-btn" type="button">▶ Play story</button>
+      <button id="prevBtn" class="nav-btn" type="button">←</button>
+      <button id="nextBtn" class="nav-btn" type="button">→</button>
+      <button id="themeBtn" class="nav-btn" type="button" title="Toggle light/dark theme">◐</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav id="storyRail" class="story-rail" aria-label="Story steps"></nav>
+    <section id="stage" class="stage" aria-live="polite"></section>
+  </main>
+
+  <script id="sdt-runtime">
+    (function () {
+      /* Replace these beats from STORYBOARD.md (Scene Setup -> 3-4 persistent-stage beats) */
+      const BEATS = [
+        {
+          id: 'scene',
+          short: 'Set the scene',
+          point: 'Ground the Situation and Stakes before showing any UI.',
+          body: 'Replace this starter brief from <code>00-scene/STORYBOARD.md</code>. Add Options, Constraints, or Actors only when contextually helpful.',
+          stageHtml: `
+            <div class="actor spotlight" style="view-transition-name: actor-focus;">
+              <div class="actor-head"><span class="actor-title">{{TITLE}}</span><span>Scene setup</span></div>
+              <div class="brief-rows">
+                <div class="brief-row"><span class="brief-key">Situation</span><span class="brief-val">Describe what we are looking at and who is involved.</span></div>
+                <div class="brief-row brief-problem"><span class="brief-key">Problem</span><span class="brief-val">State what breaks or causes rework today.</span></div>
+                <div class="brief-row"><span class="brief-key">Goal</span><span class="brief-val">State the observable outcome you want to align on.</span></div>
+              </div>
+            </div>`
+        },
+        {
+          id: 'moment-1',
+          short: 'Happy path',
+          point: 'Let the user click the target experience directly.',
+          body: 'Keep strictly one spotlight on stage and move persistent actors via <code>SDT.transition()</code>.',
+          stageHtml: `
+            <div class="actor spotlight" style="view-transition-name: actor-focus;">
+              <div class="actor-head"><span class="actor-title">Playable surface</span><span>Interactive</span></div>
+              <p>Replace this block with the real UI, workspace, or lifecycle trace and at least 2 interactive triggers.</p>
+              <button type="button" class="btn-primary" data-go="0">↺ Back to scene setup</button>
+            </div>`
+        }
+      ];
+
+      const SDT = (window.SDT = {
+        transition(fn) {
+          if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(fn);
+          } else { fn(); }
+        }
+      });
+
+      const THEME_KEY = 'sdt-theme';
+      const applyTheme = (t) => {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      };
+      try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch (_) {}
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      });
+
+      let beatIdx = 0;
+      let playTimer = null;
+      const playBtn = document.getElementById('playBtn');
+      const storyRail = document.getElementById('storyRail');
+      const stage = document.getElementById('stage');
+
+      function stopPlay() {
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        playBtn.classList.remove('playing');
+        playBtn.textContent = '▶ Play story';
+      }
+
+      function render() {
+        storyRail.innerHTML = BEATS.map((b, i) => {
+          const active = i === beatIdx;
+          const nextLabel = i < BEATS.length - 1 ? 'Next →' : '↺ Replay';
+          return `
+            <div class="story-item ${active ? 'active' : ''}" role="button" tabindex="0" data-beat="${i}" ${active ? 'style="view-transition-name: active-story;"' : ''}>
+              <div class="story-row">
+                <span class="step-num">${i + 1}</span>
+                <span class="story-label">${b.short}</span>
+              </div>
+              ${active ? `
+                <h1 class="story-point">${b.point}</h1>
+                <p class="story-body">${b.body}</p>
+                <div class="story-foot">
+                  <span class="step-counter">Step ${i + 1} of ${BEATS.length}</span>
+                  <button type="button" class="step-next" data-next-step="1">${nextLabel}</button>
+                </div>` : ''}
+            </div>`;
+        }).join('');
+
+        stage.innerHTML = BEATS[beatIdx].stageHtml;
+        storyRail.querySelectorAll('[data-beat]').forEach(el => {
+          const idx = Number(el.dataset.beat);
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-next-step]') || idx === beatIdx) return;
+            stopPlay(); goBeat(idx);
+          });
+        });
+        const nextStepBtn = storyRail.querySelector('[data-next-step]');
+        if (nextStepBtn) nextStepBtn.addEventListener('click', (e) => { e.stopPropagation(); stopPlay(); goBeat(beatIdx + 1); });
+        stage.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => { stopPlay(); goBeat(Number(btn.dataset.go)); }));
+      }
+
+      function goBeat(idx, animate = true) {
+        beatIdx = (idx + BEATS.length) % BEATS.length;
+        if (animate) SDT.transition(render);
+        else render();
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => { stopPlay(); goBeat(beatIdx - 1); });
+      document.getElementById('nextBtn').addEventListener('click', () => { stopPlay(); goBeat(beatIdx + 1); });
+      playBtn.addEventListener('click', () => {
+        if (playTimer) { stopPlay(); return; }
+        playBtn.classList.add('playing');
+        playBtn.textContent = '⏸ Playing...';
+        if (beatIdx === BEATS.length - 1) goBeat(0);
+        playTimer = setInterval(() => {
+          if (beatIdx < BEATS.length - 1) goBeat(beatIdx + 1);
+          else stopPlay();
+        }, 3600);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { stopPlay(); goBeat(beatIdx + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { stopPlay(); goBeat(beatIdx - 1); }
+      });
+
+      let knownVersion = null;
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        const poll = async () => {
+          if (document.hidden) return;
+          try {
+            const res = await fetch('/api/version', { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (knownVersion !== null && data.version !== knownVersion) { location.reload(); return; }
+            knownVersion = data.version;
+          } catch (_) {}
+        };
+        poll();
+        setInterval(poll, 900);
+      }
+
+      goBeat(0, false);
+    })();
+  </script>
+</body>
+</html>
