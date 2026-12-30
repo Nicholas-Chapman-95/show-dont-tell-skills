@@ -225,32 +225,32 @@
 
   <script id="sdt-runtime">
     (function () {
-      /* Replace these beats from STORYBOARD.md (Scene Setup -> 3-4 persistent-stage beats) */
+      /* Replace these beats from STORYBOARD.md (Scene Setup -> End result in use -> 2-3 persistent-stage beats) */
       const BEATS = [
         {
           id: 'scene',
           short: 'Set the scene',
-          point: 'Ground the Situation and Stakes before showing any UI.',
-          body: 'Replace this starter brief from <code>00-scene/STORYBOARD.md</code>. Add Options, Constraints, or Actors only when contextually helpful.',
+          point: 'Ground the Situation, Stakes, and Intended Outcome first.',
+          body: 'Replace this starter brief from <code>00-scene/STORYBOARD.md</code>. Keep the intended outcome distinct from the latest milestone or workflow.',
           stageHtml: `
             <div class="actor spotlight" style="view-transition-name: actor-focus;">
               <div class="actor-head"><span class="actor-title">{{TITLE}}</span><span>Scene setup</span></div>
               <div class="brief-rows">
                 <div class="brief-row"><span class="brief-key">Situation</span><span class="brief-val">Describe what we are looking at and who is involved.</span></div>
-                <div class="brief-row brief-problem"><span class="brief-key">Problem</span><span class="brief-val">State what breaks or causes rework today.</span></div>
-                <div class="brief-row"><span class="brief-key">Goal</span><span class="brief-val">State the observable outcome you want to align on.</span></div>
+                <div class="brief-row brief-problem"><span class="brief-key">Stakes</span><span class="brief-val">State what breaks or stays invisible today.</span></div>
+                <div class="brief-row"><span class="brief-key">Outcome</span><span class="brief-val">State what someone will be able to see or decide when this exists.</span></div>
               </div>
             </div>`
         },
         {
           id: 'moment-1',
-          short: 'Happy path',
-          point: 'Let the user click the target experience directly.',
-          body: 'Keep strictly one spotlight on stage and move persistent actors via <code>SDT.transition()</code>.',
+          short: 'End result in use',
+          point: 'Show what someone can now see or decide before simulating workflow.',
+          body: 'Confirm this outcome is right first; save review workflows, tools, and edge cases for later steps. Move persistent actors via <code>SDT.transition()</code>.',
           stageHtml: `
             <div class="actor spotlight" style="view-transition-name: actor-focus;">
-              <div class="actor-head"><span class="actor-title">Playable surface</span><span>Interactive</span></div>
-              <p>Replace this block with the real UI, workspace, or lifecycle trace and at least 2 interactive triggers.</p>
+              <div class="actor-head"><span class="actor-title">End result in use</span><span>Target outcome</span></div>
+              <p>Replace this block with the finished decision view, map, UI, or lifecycle outcome and at least 2 interactive controls.</p>
               <button type="button" class="btn-primary" data-go="0">↺ Back to scene setup</button>
             </div>`
         }

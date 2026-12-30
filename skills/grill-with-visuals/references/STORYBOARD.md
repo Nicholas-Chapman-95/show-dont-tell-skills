@@ -10,18 +10,24 @@ Before creating or rewriting `vision.html`, `index.html`, or `overview.html`, wr
 
 | Step | 1. Message (One Point) | 2. Spotlight (Where to Look) | 3. Visual | 4. Motion |
 |---|---|---|---|---|
-| **1. Set the scene** | Plain-English context & stakes | Opening brief | Only what helps orient the viewer | Next stage pieces glide in |
-| **2. Next step** | One plain-English takeaway | The single highlighted card | Same layout, updated state | One smooth `SDT.transition()` move |
+| **1. Set the scene** | Plain-English context & intended outcome | Opening brief | Situation, stakes, and what success lets you decide | Target outcome enters Stage |
+| **2. End result in use** | What someone can now see or decide | The target artifact or decision view | Finished outcome (before workflow, tools, or edge cases) | One smooth `SDT.transition()` move |
+| **3. How it works (after outcome clicks)** | One plain-English workflow takeaway | The single highlighted step | Same layout, updated state | One smooth `SDT.transition()` move |
 
 If you cannot name **one** spotlight and **one** clear move per step, the screen is doing too much — simplify it before writing HTML.
 
 ---
 
-## 2. Contextual Scene Setup (Never Boilerplate, Never Cold Plunge)
+## 2. Start With the Intended Outcome (Never Cold Plunge, Never Guess From a Handoff)
 
 Never drop a viewer cold into random fake rows or a throwaway 1-liner — **and** never blindly fill out a rigid 4-box template when parts of it don't help:
 
-- **Always needed:** **Situation** (what we're looking at) and **Stakes** (what breaks today or what outcome we want).
+- **Always needed:** **Situation** (what we're looking at), **Stakes** (what breaks today), and **Intended Outcome** (what someone can see or decide when this exists).
+- **Separate three things before storyboarding:**
+  - **Intended outcome** — the end result in use and the decision it enables.
+  - **Latest project milestone / handoff next action** — useful background context, *not* automatically the goal.
+  - **Process / workflow** — how items are created, reviewed, or maintained to reach the outcome.
+- **Show the end result in use first:** Before simulating review workflows, tools, or edge cases, show what someone can now see or decide and confirm that result is right. (If someone could agree with every screen and still disagree about what you are building, pull back to the outcome.)
 - **Contextually helpful (include ONLY when it genuinely helps this step):**
   - **Options / Alternatives** — only when weighing approaches (skip when the reader already chose the approach and just wants to see how it works).
   - **Key pieces / people** — introduce only the 1–3 things the viewer will follow across steps.

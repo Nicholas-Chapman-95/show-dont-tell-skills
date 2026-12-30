@@ -274,6 +274,27 @@ class TestVisualAlignmentSkills(unittest.TestCase):
             )
             self.assertEqual(serve.static_check_html(clean), [])
 
+    def test_outcome_first_guidance_present_in_coordinator_vision_and_storyboard(self) -> None:
+        coord = (COORD_DIR / "SKILL.md").read_text(encoding="utf-8").lower()
+        vision = (VISION_DIR / "SKILL.md").read_text(encoding="utf-8").lower()
+        craft = (VISION_DIR / "references" / "simulator-craft.md").read_text(encoding="utf-8").lower()
+        storyboard = (REPO_ROOT / "shared" / "STORYBOARD.md").read_text(encoding="utf-8").lower()
+        vision_tpl = (VISION_DIR / "templates" / "vision.html").read_text(encoding="utf-8").lower()
+
+        for label, text in (("coordinator", coord), ("vision", vision)):
+            self.assertIn("intended outcome", text, f"{label} must define intended outcome")
+            self.assertIn("milestone", text, f"{label} must distinguish latest milestone")
+            self.assertIn("handoff", text, f"{label} must treat handoff next action as context")
+            self.assertIn("end result in use", text, f"{label} must start storyboard with end result in use")
+
+        self.assertIn("meaningful gaps", vision)
+        self.assertIn("observed requests or activity are zero", vision)
+        self.assertIn("end result in use", craft)
+        self.assertIn("zero observed", craft)
+        self.assertIn("end result in use", storyboard)
+        self.assertIn("end result in use", (REPO_ROOT / "shared" / "serve.py").read_text(encoding="utf-8").lower())
+        self.assertIn("end result in use", vision_tpl)
+
     def test_anti_slop_gate_passes_all_examples_and_templates_in_rendered_mode(self) -> None:
         serve = _load_module("visual_serve_check", GRILL_DIR / "scripts" / "serve.py")
         for target in (

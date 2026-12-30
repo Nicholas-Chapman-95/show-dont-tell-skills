@@ -26,7 +26,7 @@ Visuals earn their keep when **structure, state transitions, or real surfaces** 
 **`show-dont-tell-skills`** packages **four self-contained agent skills** under [`skills/`](skills/) (see [`skills/INDEX.md`](skills/INDEX.md)) to align with AI before writing code or tickets:
 
 ```text
-1. Agree on the Goal     ──▶  vision-simulator-with-visuals    (mock up the happy path so you can say "yes" or "not quite")
+1. Agree on the Goal     ──▶  vision-simulator-with-visuals    (show the end result in use so you can say "yes" or "not quite")
 2. Iron Out the Details  ──▶  grill-with-visuals               (grill edge cases: side-by-side visuals or 2-line chat)
 3. Share the Spec        ──▶  alignment-overview-with-visuals  (clear summary of the outcome + spec to build against)
 ```
@@ -34,7 +34,7 @@ Visuals earn their keep when **structure, state transitions, or real surfaces** 
 | Skill | Job | Output |
 |---|---|---|
 | **[`ai-alignment-with-visuals`](skills/ai-alignment-with-visuals/SKILL.md)** | **Coordinator** — walks through Goal → Details → Spec on one live browser tab | Full alignment folder |
-| **[`vision-simulator-with-visuals`](skills/vision-simulator-with-visuals/SKILL.md)** | **1 · Agree on the Goal** — clickable happy-path mockup so you can immediately say *"actually, that's not how I envisioned it"* | `01-vision/vision.html` |
+| **[`vision-simulator-with-visuals`](skills/vision-simulator-with-visuals/SKILL.md)** | **1 · Agree on the Goal** — confirm the intended outcome and show the end result in use before simulating workflows or edge cases | `01-vision/vision.html` |
 | **[`grill-with-visuals`](skills/grill-with-visuals/SKILL.md)** | **2 · Iron Out the Details** — settle execution trade-offs one at a time via side-by-side visuals or 2-line chat | `02-grill/{index.html, DECISIONS.md}` |
 | **[`alignment-overview-with-visuals`](skills/alignment-overview-with-visuals/SKILL.md)** | **3 · Share the Spec** — standalone visual summary of the agreed outcome and spec to execute against | `03-overview/overview.html` |
 
@@ -123,7 +123,7 @@ python3 skills/alignment-overview-with-visuals/scripts/serve.py examples/alignme
 
 All visual skills share synced copies of [`shared/STORYBOARD.md`](shared/STORYBOARD.md), [`shared/DESIGN.md`](shared/DESIGN.md), [`shared/MOTION.md`](shared/MOTION.md), and [`shared/serve.py`](shared/serve.py) (verified via `python3 scripts/sync_skills.py --check`):
 
-1. **Storyboard First & Plain Human Language (`STORYBOARD.md`):** Sketch a short 4-column plan (`Message | Spotlight | Visual | Motion`) before writing HTML, open with only the context that helps (Situation + Stakes), and write in everyday human English (zero internal jargon in visuals).
+1. **Outcome First, Storyboard First & Plain Human Language (`STORYBOARD.md`):** Separate the intended outcome from the latest milestone and workflow, sketch a short 4-column plan (`Message | Spotlight | Visual | Motion`) starting with the end result in use before writing HTML, and write in everyday human English (zero internal jargon in visuals).
 2. **One-Spotlight Law & Calm 2-Zone Shell (`DESIGN.md`):** Strictly **one** spotlight on stage per step (left Story Rail stays neutral and top-aligned), zero 5-layer chrome clutter, zero side-tab borders, zero nested cards, and zero external JS frameworks (100% standalone offline `file://` HTML).
 3. **One Browser Tab & Organized Session Folder (`CONTEXT.md` + `serve.py`):** Every session saves cleanly into numbered stage folders (`CONTEXT.md`, `00-scene/STORYBOARD.md`, `01-vision/vision.html`, `02-grill/{DECISIONS.md, index.html, feedback.json}`, `03-overview/overview.html`) so anyone can pick it up without reading chat history, while `serve.py` keeps one open tab (`http://127.0.0.1:8765/`) updated automatically.
 4. **2-Tier Anti-Slop Gate (`serve.py --check`):** Runs hardened static checks plus **rendered** `impeccable detect --viewport 1400x820` on `file://` URLs (pass `--offline` in airgapped sandboxes).

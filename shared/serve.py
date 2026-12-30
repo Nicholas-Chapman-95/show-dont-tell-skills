@@ -72,19 +72,21 @@ ACTIVE_LINE_RE = re.compile(
 
 STARTER_STORYBOARD = """# {title} — Storyboard
 
-> Written **before** HTML. Ground the viewer in the Situation and Stakes (Problem/Goal), and include extra framing (Options, Constraints, Actors) **only** when contextually helpful.
+> Written **before** HTML. Separate the **intended outcome** (what someone can see or decide in use) from the latest milestone and the process for getting there. Start with the end result in use before simulating workflow, tools, or edge cases.
 
 ## Step 1 · Set the Scene
 
 - **Situation:** _Where are we right now, and what are we looking at?_
-- **Problem / Goal:** _Why does this matter, or what breaks today?_
+- **Problem / Stakes:** _Why does this matter, or what breaks today?_
+- **Intended Outcome:** _What will someone be able to see or decide when this exists? (Distinct from the latest handoff task or workflow.)_
 - **Contextually helpful (keep only what earns its place):** _Options, constraints, or the 1–3 persistent actors._
 
 ## Storyboard Table
 
 | Step | 1. Message (One Point) | 2. Spotlight (1 Focus Only) | 3. Visual (Right Stage) | 4. Motion (One Transition) |
 |---|---|---|---|---|
-| **1. Set the scene** | Ground the viewer in Situation & Stakes | Primary context or cast | Brief + only what helps here | Persistent actors enter Stage |
+| **1. Set the scene** | Ground the viewer in Situation, Stakes & Intended Outcome | Opening brief | Situation, stakes, and what success enables | Target outcome enters Stage |
+| **2. End result in use** | Show what someone can now see or decide | Target artifact or decision view | Finished outcome (before workflow, tools, or edge cases) | One smooth `SDT.transition()` move |
 """
 
 

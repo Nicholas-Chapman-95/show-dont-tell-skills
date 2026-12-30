@@ -7,7 +7,7 @@ Each skill in this folder is a flat, **100% self-contained** directory (`skills/
 | Skill | Job | When to use it | Primary output |
 |---|---|---|---|
 | **[`ai-alignment-with-visuals`](ai-alignment-with-visuals/SKILL.md)** | **Coordinator** | Full 3-step alignment from fuzzy goal to build-ready spec on one browser tab | Orchestrates Goal → Details → Summary |
-| **[`vision-simulator-with-visuals`](vision-simulator-with-visuals/SKILL.md)** | **1 · Agree on the Goal** | Mock up a clickable happy path so the user can say *"yes"* or *"actually, not like that"* | `01-vision/vision.html` |
+| **[`vision-simulator-with-visuals`](vision-simulator-with-visuals/SKILL.md)** | **1 · Agree on the Goal** | Confirm the intended outcome and show the end result in use before exploring workflows, tools, or edge cases | `01-vision/vision.html` |
 | **[`grill-with-visuals`](grill-with-visuals/SKILL.md)** | **2 · Iron Out the Details** | Settle execution trade-offs one at a time (side-by-side visuals or 2-line chat) | `02-grill/{index.html, DECISIONS.md}` |
 | **[`alignment-overview-with-visuals`](alignment-overview-with-visuals/SKILL.md)** | **3 · Share the Spec** | Present one clear visual summary of the outcome and spec to build against | `03-overview/overview.html` |
 

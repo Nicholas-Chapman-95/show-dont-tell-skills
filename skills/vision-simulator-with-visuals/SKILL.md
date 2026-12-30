@@ -1,17 +1,17 @@
 ---
 name: vision-simulator-with-visuals
 description: >-
-  Turn a fuzzy product idea, workflow, or "in an ideal world..." goal into a
-  calm, playable HTML story simulator (vision.html) so the user experiences
-  the target end state before grilling edge cases or writing tickets. Use when
-  aligning on how a workflow, product UI, or operational lifecycle should feel;
-  skip for narrow single-fork trade-offs (use grill-with-visuals) or documenting
-  an existing system (use alignment-overview-with-visuals).
+  Turn a fuzzy product idea, project purpose, or "in an ideal world..." goal
+  into a calm, playable HTML story simulator (vision.html) that starts with the
+  user's intended outcome in use before simulating workflows, tools, or edge
+  cases. Use when aligning on what a system is for and what success lets someone
+  see or decide; skip for narrow single-fork trade-offs (use grill-with-visuals)
+  or documenting an existing system (use alignment-overview-with-visuals).
 ---
 
 # Vision Simulator With Visuals
 
-**Goal:** Align on the **goal and happy path** by mocking up a clickable prototype (`01-vision/vision.html`) so the user can immediately say *"yes, that's it"* or *"actually, that's not how I envisioned it"* — before ironing out execution details.
+**Goal:** Align on the **intended outcome first** by showing the **end result in use** (`01-vision/vision.html`) — what someone can now see or decide — so the user can say *"yes, that's the outcome I want"* or *"actually, that's not what we're building"* before simulating workflows, tools, or edge cases.
 
 Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKILL.md`'s directory. Read [references/STORYBOARD.md](references/STORYBOARD.md), [references/DESIGN.md](references/DESIGN.md), [references/MOTION.md](references/MOTION.md), and [references/simulator-craft.md](references/simulator-craft.md) before authoring HTML.
 
@@ -19,28 +19,44 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
 
 ## Core Rules
 
-1. **Write `STORYBOARD.md` before writing HTML.**
-   - Open with **Step 1 · Set the scene** grounding the **Situation** and **Stakes (Problem or Goal)** — and include **Options**, **Constraints**, or **Actors** *only* when contextually helpful (never a throwaway 1-liner, and never boilerplate boxes).
+1. **Separate intended outcome from latest milestone and process — clarify before building if unclear.**
+   - **Intended outcome:** What the finished system lets someone see, understand, or decide in use.
+   - **Latest project milestone / handoff next action:** Where work left off — treat as context only, never as the goal.
+   - **Process / workflow:** How individual items are created, classified, reviewed, or maintained.
+   - **If the goal is unclear:** Pause before writing HTML. Briefly play back the intended decision in 2–3 lines of plain chat and ask what success would let the user do. Use any handoff doc as context; **never guess the goal from the next action**.
+2. **Start `STORYBOARD.md` with the end result in use (before writing HTML).**
+   - Open with **Step 1 · Set the scene** grounding **Situation**, **Stakes**, and **Intended Outcome** — and include **Options**, **Constraints**, or **Actors** *only* when contextually helpful (never a throwaway 1-liner, and never boilerplate boxes).
+   - Make the **first visual scene (Step 2)** show the **end result in use**: what someone can now see or decide once this exists. Wait to explore workflow, tools, or edge cases until that outcome is right.
+   - **Outcome-first check:** Ask yourself *"could someone agree with every screen here and still disagree about what we are building?"* If yes, pull back from the workflow and show the finished outcome first.
+   - **Show the full decision frame, not only observed inputs:** For maps, baselines, coverage, or prioritization views, surface meaningful gaps even when observed requests or activity are zero so the user can see what is missing, not just what already showed up.
    - Plan 3–5 beats in a 4-column table: `Step | 1. Message | 2. Spotlight (1 Focus Only) | 3. Visual | 4. Motion`.
-2. **Use the calm 2-zone shell + One-Spotlight Law.**
+3. **Use the calm 2-zone shell + One-Spotlight Law.**
    - Left = quiet neutral Story Rail (only the active step opens; zero orange border on the rail).
    - Right = top-aligned persistent Stage with **strictly ONE spotlight** per step and **1–3 persistent actors** (never filler lists of 6 fake names or 2×2 text cards).
-3. **Pick the right playable archetype (do NOT force an AI chat sidebar everywhere):**
-   - **Product / Workflow UI** *(billing, RBAC, checkout)*: Direct product controls across key moments.
+4. **Pick the right playable archetype (do NOT force an AI chat sidebar or review workflow everywhere):**
+   - **Outcome / Decision View** *(shared map, coverage baseline, prioritization view)*: The finished artifact in use showing what someone can see or decide — including zero-activity gaps — with interactive filters or lenses.
+   - **Product / Workflow UI** *(billing, RBAC, checkout)*: Direct product controls across key moments (opening on the target end state).
    - **AI-Assisted / Team Workspace** *(planning partner, triage copilot)*: Outcome view + natural steering chips.
    - **Backend / Operational Lifecycle** *(token rotation, DB migration, failover)*: Playable trace + fault/rollback triggers.
-4. **One meaningful motion per beat + live interactivity.**
+5. **One meaningful motion per beat + live interactivity.**
    - Keep persistent actors on stage with stable `view-transition-name` values so `SDT.transition()` glides cleanly between beats, plus at least 2 interactive clicks beyond `▶ Play`.
-5. **Pass the anti-slop gate with `0` findings.**
-   - Start from `templates/vision.html` and verify with `scripts/serve.py <session-dir>/vision.html --check` before sharing.
+6. **Pass the anti-slop gate with `0` findings.**
+   - Start from `templates/vision.html` and verify with `scripts/serve.py <session-dir>/01-vision/vision.html --check` before sharing.
 
 ---
 
 ## Session Flow
 
+### 0. Confirm the Intended Outcome (When Unclear)
+
+If the user's request is broad or accompanied by a handoff focused on a tactical next task:
+- Use the handoff as background context, not as a substitute for the goal.
+- In 2–3 lines of plain chat, play back the decision you think the system is meant to support and ask what success would let them see or do.
+- Proceed to Step 1 once the intended outcome is clear (or if the user already stated it clearly).
+
 ### 1. Write `CONTEXT.md` & `00-scene/STORYBOARD.md`
 
-Create `<session-dir>/CONTEXT.md` (`active: 01-vision/vision.html`) and `<session-dir>/00-scene/STORYBOARD.md` with the real Scene Setup (`Situation · Problem · Goal · Options`) and 4-column Storyboard table.
+Create `<session-dir>/CONTEXT.md` (`active: 01-vision/vision.html`) and `<session-dir>/00-scene/STORYBOARD.md` with the Scene Setup (`Situation · Problem / Stakes · Intended Outcome`) and 4-column Storyboard table opening on the **end result in use**.
 
 ### 2. Scaffold, Build, Verify & Serve on One URL
 
@@ -58,15 +74,16 @@ python3 <this-skill-dir>/scripts/serve.py <session-dir>/01-vision/vision.html --
 
 Fix every finding until exit `0`, then share the single session URL: **`http://127.0.0.1:8765/`** (which automatically serves `01-vision/vision.html` via `CONTEXT.md`).
 
-### 3. Iterate Live Until It Clicks
+### 3. Confirm the Outcome First, Then Iterate Live
 
-Ask: *"Play through the story and try the controls — does the scene make sense, is it clear where to look on each step, and does this feel like the target experience?"*
+First ask whether the **end result in use** is right before exploring workflow, tools, or edge cases:
+*"Look at the opening outcome first — is this what you want to be able to see and decide? Once that's right, we can walk through how the workflow, tools, and edge cases should behave."*
 
-Refine `00-scene/STORYBOARD.md` and `01-vision/vision.html` in place (auto-reloads via `/api/version`) until approved.
+Refine `00-scene/STORYBOARD.md` and `01-vision/vision.html` in place (auto-reloads via `/api/version`) until the outcome clicks.
 
 ### 4. Structured Handoff to Reality Grilling
 
 Once approved, seed `<session-dir>/02-grill/DECISIONS.md` with:
-- **What We Are Building:** 2–3 sentences summarizing the agreed vision.
+- **What We Are Building:** 2–3 sentences summarizing the agreed outcome (what someone can now see or decide).
 - **Shared Terms (Glossary):** any terms clarified.
-- **Open Forks to Grill:** 3–5 concrete edge cases to settle one at a time in **`grill-with-visuals`**.
+- **Open Forks to Grill:** 3–5 concrete workflow, tool, or edge-case decisions to settle one at a time in **`grill-with-visuals`**.

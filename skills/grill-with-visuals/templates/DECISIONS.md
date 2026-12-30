@@ -4,7 +4,7 @@ _Living decision log created during visual alignment. Companions: `CONTEXT.md` �
 
 ## What We Are Building
 
-<!-- 2–3 plain-English sentences once the scene and goal are clear. -->
+<!-- 2–3 plain-English sentences: the intended outcome (what someone can see or decide when done), distinct from the current milestone or workflow. -->
 
 _In progress..._
 
