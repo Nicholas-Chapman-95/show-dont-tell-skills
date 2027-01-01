@@ -47,17 +47,22 @@ A plain-English 5-step interactive explainer of the workflow itself — showing 
 
 ![Interactive How It Works explainer showing the 3-step visual alignment flow](assets/how-it-works-preview.png)
 
-### 1. Playable Vision Simulator (`examples/vision-simulator-demo/vision.html`)
+### 1. Outcome-First Capability & Coverage Map (`examples/capability-map-demo/index.html`)
+A quiet, guided 4-step walkthrough (`← →` keyboard arrows or `▶ Play`) showing what a business does first, overlaying 30-day requests, exposing critical zero-request blind spots, and letting you click to scope Q1 coverage:
+
+![Outcome-first Analytics Coverage Map showing 3 silent zero-request blind spots revealed in a quiet monochrome visual language](assets/capability-map-preview.png)
+
+### 2. Playable Vision Simulator (`examples/vision-simulator-demo/vision.html`)
 Experience how an outcome-first AI planning partner feels before debating scripts or databases — with `▶ Play week`, live steering chips, animated milestone progress, teammate dependencies, and a clickable Sprint Board using native View Transitions:
 
 ![Playable outcome-first Vision Simulator showing objectives, milestone progress, teammate dependencies, and plain-English steering](assets/vision-simulator-preview.png)
 
-### 2. Side-by-Side Real-Surface Grill (`examples/grill-with-visuals-demo/index.html`)
+### 3. Side-by-Side Real-Surface Grill (`examples/grill-with-visuals-demo/index.html`)
 Three clean real-surface decisions — an interactive Kanban WIP cap (with View Transitions card gliding), concrete before/after revenue rows (`£310` vs. `£190`), and a Slack `#deployments` thread mockup:
 
 ![Side-by-side Kanban decision comparison in grill-with-visuals](assets/grill-with-visuals-preview.png)
 
-### 3. Cold-Start Product System Walkthrough (`examples/alignment-overview-demo/overview.html`)
+### 4. Cold-Start Product System Walkthrough (`examples/alignment-overview-demo/overview.html`)
 A 6-chapter interactive walkthrough of **Team Seats, Upgrades & Roles** — covering Free vs. Team plans, a live click-to-cycle Seat Counter, playable 6th-member upgrade with proration, live `Owner / Editor / Viewer` workspace preview, animated `8 → 5` downgrade (converting excess seats to Free Viewers with zero deleted work), and billing guardrails:
 
 ![Interactive product system overview showing 8 paid Editors smoothly stepping down to 5 Paid Seats and 3 Free Read-Only Viewers on downgrade with zero data lost](assets/alignment-overview-preview.png)
@@ -124,9 +129,9 @@ python3 skills/alignment-overview-with-visuals/scripts/serve.py examples/alignme
 All visual skills share synced copies of [`shared/STORYBOARD.md`](shared/STORYBOARD.md), [`shared/DESIGN.md`](shared/DESIGN.md), [`shared/MOTION.md`](shared/MOTION.md), and [`shared/serve.py`](shared/serve.py) (verified via `python3 scripts/sync_skills.py --check`):
 
 1. **Outcome First, Storyboard First & Plain Human Language (`STORYBOARD.md`):** Separate the intended outcome from the latest milestone and workflow, sketch a short 4-column plan (`Message | Spotlight | Visual | Motion`) starting with the end result in use before writing HTML, and write in everyday human English (zero internal jargon in visuals).
-2. **One-Spotlight Law & Calm 2-Zone Shell (`DESIGN.md`):** Strictly **one** spotlight on stage per step (left Story Rail stays neutral and top-aligned), zero 5-layer chrome clutter, zero side-tab borders, zero nested cards, and zero external JS frameworks (100% standalone offline `file://` HTML).
+2. **Quiet Studio Language & Ambitious Domain Visuals (`DESIGN.md`):** One primary font (`IBM Plex Sans` + `tabular-nums`), light `#FFFFFF` topbar + `#F8F9FA` canvas, 95% calm monochrome + strictly **one** restrained accent hue — keeping the canvas quiet so ambitious inline SVG flows, matrices, and live product surfaces shine without visual noise. Every multi-step view includes crystal-clear commentary and `← / →` keyboard arrow navigation.
 3. **One Browser Tab & Organized Session Folder (`CONTEXT.md` + `serve.py`):** Every session saves cleanly into numbered stage folders (`CONTEXT.md`, `00-scene/STORYBOARD.md`, `01-vision/vision.html`, `02-grill/{DECISIONS.md, index.html, feedback.json}`, `03-overview/overview.html`) so anyone can pick it up without reading chat history, while `serve.py` keeps one open tab (`http://127.0.0.1:8765/`) updated automatically.
-4. **2-Tier Anti-Slop Gate (`serve.py --check`):** Runs hardened static checks plus **rendered** `impeccable detect --viewport 1400x820` on `file://` URLs (pass `--offline` in airgapped sandboxes).
+4. **2-Part Quality Gate (`serve.py --check` + Visual Self-Inspection):** Runs hardened static checks plus **rendered** `impeccable detect --viewport 1400x820` on `file://` URLs (pass `--offline` in airgapped sandboxes), followed by inspecting the rendered `1400×820` screenshot for visual overlaps, crowding, or unclear commentary.
 5. **Causal motion via View Transitions (`MOTION.md`):** Keep 1–3 persistent actors on stage with stable `view-transition-name` values so `SDT.transition()` moves one meaningful thing per beat instead of replacing the screen.
 6. **Skip visuals for simple yes/no or setting questions:** Ask simple numbers/toggles in 2 lines of plain chat (browser untouched) and log them in `DECISIONS.md` as `(chat)`.
 

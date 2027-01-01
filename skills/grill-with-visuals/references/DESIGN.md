@@ -1,33 +1,34 @@
 # Visual Design System (`DESIGN.md`)
 
-> **Direction:** Architectural Studio Light + One-Spotlight Hierarchy  
-> Grounded in **One-Spotlight Focus**, **Figure–Ground Separation**, **Accessible Spotlight & Dim**, **Flat Non-Nested Containers**, and **Zero External UI-Framework Overhead** (100% standalone offline HTML, verified cleanly with rendered `impeccable detect`). Pair with [STORYBOARD.md](STORYBOARD.md) and [MOTION.md](MOTION.md).
+> **Direction:** Quiet Studio Monochrome + One Restrained Signal + Ambitious Domain Visuals  
+> Restrained typography and colour are what let **ambitious, domain-native visuals** (interactive SVG relationship maps, proportional matrices, live UI surfaces, animated traces) look like studio craft instead of noisy AI slop. Pair with [STORYBOARD.md](STORYBOARD.md) and [MOTION.md](MOTION.md).
 
 ---
 
 ## 1. The Six Non-Negotiable Visual Rules
 
-1. **Subtract Everything Except the Point (Zero Chrome Bloat):**
-   - **One visual = one point.** Before adding a bar, badge, kicker, or summary footer, ask *"does this directly show the difference?"* — if not, delete it.
-   - **Max 1 status pill per option/group** (never stack topbar pills + slide rails + kicker banners + card badges + summary footers).
-   - **Use one calm 2-zone shell:** Razor-thin dark topbar (`Title`, minimal controls) + quiet neutral left Story/Chapter Rail (when multi-step) + top-aligned spacious right Stage. Never put 4–5 competing chrome layers around a 2-second visual.
-2. **The One-Spotlight Law (Clear Eye-Path):**
-   - **Strictly ONE accent spotlight on screen at a time.** Never put bright accent borders on both the left rail and the right stage.
-   - Keep navigation and story copy neutral (`#FFFFFF` + `1px solid var(--border)` active step); reserve the bold `2px` accent/semantic border + elevation shadow exclusively for the **single** focal object on stage.
-   - Top-align multi-column layouts on the same baseline (`align-items: start`) so there are no awkward floating voids.
-3. **Figure–Ground Separation & Accessible Receding (Zero WCAG Failures):**
-   - Avoid warm beige/cream default canvases (`#FCFBF8`, `#EFECE6`) and low-contrast blush washes.
-   - Use a crisp **cool slate canvas (`#F2F4F7`)**, a **deep slate-ink topbar (`#0F172A`)**, and pure **`#FFFFFF` surfaces** with clean `#CBD5E1` hairlines.
-   - Never dim unchanged items with `opacity: 0.45` — recede them with a flat quiet surface (`#E6EBF2`), zero shadow, and WCAG-AA slate ink (`#475569`, `≥ 6:1` contrast).
-4. **Zero Side-Tab Accent Borders (Anti-Slop Law):**
-   - **NEVER put a thick colored stripe down one side of a rounded box** (`border-left: 4px solid ...` + `border-radius`).
-   - Communicate state using a **full uniform `1.5px`–`2px` border**, a clean tinted surface, and a **leading solid status pill**.
-5. **Zero Nested Cards (`1 + 1 = 3` Flat Hierarchy):**
-   - Never put bordered rounded cards inside bordered rounded cards.
-   - Use **one level of card elevation only**: frame A vs. B columns with a clean `1px` header hairline directly on `--canvas`, or use flat borderless tonal rows inside a single Level-1 card.
-6. **Legibility Floors (`≥ 12px` UI, `≥ 13px` Body, `≤ 65ch` Measure):**
-   - Display decision-settling numbers (`£310` vs. `£190`, `64% → 86%`) at **`26–32px` bold tabular monospace**.
-   - **Hard typography floors:** all functional UI labels/badges `≥ 12px`; all body copy `≥ 13px` (ideally `14px`); prose line-length `≤ 65ch`; action buttons `white-space: nowrap`. Style `<input>::placeholder` with `color: var(--muted); opacity: 1;`.
+1. **One Primary Typeface (`IBM Plex Sans` + `tabular-nums`):**
+   - Use **`IBM Plex Sans`** for 98% of the screen (headlines, commentary, labels, buttons, numbers with `font-variant-numeric: tabular-nums`).
+   - **Stop switching to monospace on everyday UI labels** (no monospace kickers, step counters, status tags, or card footers). Reserve `IBM Plex Mono` strictly for literal code, SQL, filenames, or CLI commands inside `<code>`.
+2. **95% Calm Monochrome + Strictly ONE Restrained Accent:**
+   - Use a **light, unified studio canvas**: crisp `#FFFFFF` top bar with a `1px` bottom hairline, airy `#F8F9FA` canvas, pure `#FFFFFF` lifted cards, quiet `#EFF1F4` receded surfaces, charcoal `#111318` ink, and `#525866` secondary ink (`≥ 6.5:1` WCAG AA contrast).
+   - **Ban multi-colour rainbow layouts:** never paint cards with pink/yellow/blue/green pastel fills or shout with solid-colour pills on every box.
+   - Reserve **one restrained signal accent** (`--accent: #b91c1c` for gaps/risks, or `#15803d` for a single recommended choice) as a small `7px` status dot, crisp hairline border, or focal number — everything else stays serene charcoal monochrome.
+3. **Guided Progressive Reveal + Ultra-Clear Commentary + Keyboard Arrows (`← →`):**
+   - Never dump a crowded 12-card dashboard onto frame 1, and never block frame 1 with a text-only `Situation / Stakes / Goal` brief card.
+   - Open directly on the **real artifact** and reveal **one layer per step** across 3–4 calm steps (`Structure → Overlay Signal → Expose Gap → Interactive Decision`).
+   - Put **crystal-clear plain-English commentary** at the top of each step (1 bold headline + 1 crisp sentence, `≤ 64ch`) and a single calm takeaway/question below the visual.
+   - Wire **`←` / `→` keyboard arrow navigation** on every multi-step visual and display a quiet `← →` hint next to the controls.
+4. **Be Visually Ambitious Where the Situation Calls for It:**
+   - Quiet colour and typography are *not* an excuse for boring stacks of text boxes.
+   - Reach for **domain-native visual forms** whenever the problem calls for them: **inline SVG** relationship maps/flows/timelines, proportional request/coverage bars, 2D matrices, interactive product canvases, state diagrams, and smooth `View Transitions` where elements glide and transform in place.
+5. **Zero AI-Slop Tells (`0` Findings in `impeccable detect`):**
+   - **Zero side-tab accent borders** (`border-left: 4px solid` on rounded boxes) and **zero orange debug outlines**.
+   - **Zero nested cards** (one level of card elevation only; separate sections with whitespace and `1px` hairlines).
+   - **Zero `opacity` dimming** on text (recede with `#EFF1F4` surface + `#525866` text so WCAG AA contrast always holds).
+   - **Zero cream/beige reflex palettes**, **zero `Inter` / `Roboto`**, **zero emoji UI icons**, and **zero raw markdown backticks** in visible HTML.
+6. **Legibility Floors (`≥ 12px` UI, `≥ 13.5px` Body, `≤ 65ch` Commentary):**
+   - All functional UI text `≥ 12px` (prefer `13px`); body copy `14–15px`; decision-settling hero figures `26–32px` bold `tabular-nums`; buttons `white-space: nowrap`; `<input>::placeholder` styled at `color: var(--muted); opacity: 1;`.
 
 ---
 
@@ -37,53 +38,44 @@ Every starter template (`vision.html`, `deck.html`, `overview.html`) defines the
 
 | Token | Light (Default) | Dark (`html.dark`) | Role |
 |---|---|---|---|
-| `--canvas` | `#F2F4F7` | `#0B0F17` | Cool architectural slate canvas |
-| `--surface` | `#FFFFFF` | `#131A26` | Primary elevated cards & active workspaces |
-| `--recessed` | `#E6EBF2` | `#1A2333` | Flat recessed surface for unchanged background context |
-| `--chrome` | `#0F172A` | `#06090F` | Slim high-contrast top navigation bar |
-| `--ink` | `#0F172A` | `#F8FAFC` | Primary headlines & active titles |
-| `--muted` | `#475569` | `#94A3B8` | Secondary labels, placeholders & recessed text (WCAG AA `≥ 6:1`) |
-| `--border` / `--border-soft` | `#CBD5E1` / `#DCE3EC` | `#293548` / `#1F293A` | Crisp hairline borders & dividers |
-| `--accent` / `--accent-bg` / `--accent-border` | `#C2410C` / `#FFF7ED` / `#EA580C` | `#F97316` / `rgba(249,115,22,0.14)` / `rgba(249,115,22,0.55)` | Single stage spotlight & primary interactive action |
-| `--red` / `--red-bg` / `--red-border` | `#B91C1C` / `#FEF2F2` / `#EF4444` | `#F87171` / `rgba(248,113,113,0.14)` / `rgba(248,113,113,0.5)` | Blocked, error, revoked, or hidden mismatch |
-| `--amber` / `--amber-bg` / `--amber-border` | `#B45309` / `#FFFBEB` / `#D97706` | `#FBBF24` / `rgba(251,191,36,0.14)` / `rgba(251,191,36,0.5)` | Bumped, displaced, warning, or waiting dependency |
-| `--green` / `--green-bg` / `--green-border` | `#15803D` / `#ECFDF5` / `#16A34A` | `#4ADE80` / `rgba(74,222,128,0.14)` / `rgba(74,222,128,0.5)` | Recommended option, healthy state, or shipped win |
-| `--accent-solid` / `--red-solid` / `--amber-solid` / `--green-solid` | `#C2410C` / `#B91C1C` / `#B45309` / `#15803D` | `#C2410C` / `#B91C1C` / `#B45309` / `#15803D` | Saturated badge/button fills pairing with `--on-solid: #FFFFFF` (WCAG AA `≥ 4.6:1`) |
-| `--user-bubble-bg` / `--user-bubble-ink` | `#0F172A` / `#FFFFFF` | `#1E293B` / `#F8FAFC` | User message / prompt bubbles |
+| `--canvas` | `#F8F9FA` | `#0D0F12` | Airy quiet studio canvas |
+| `--surface` | `#FFFFFF` | `#15181E` | Primary lifted surfaces & light top bar |
+| `--recessed` | `#EFF1F4` | `#1C2028` | Flat receded surface for inactive/background context |
+| `--chrome` | `#111318` | `#F3F4F6` | Solid ink control fill (active tab, primary button) |
+| `--ink` | `#111318` | `#F3F4F6` | Primary headlines, active text & focus borders |
+| `--muted` | `#525866` | `#9CA3AF` | Secondary commentary, metadata & receded text (WCAG AA `≥ 6.5:1`) |
+| `--border` / `--border-soft` | `#E2E5EA` / `#ECEEF2` | `#272C36` / `#1F242D` | Quiet hairlines & section rules |
+| `--accent` / `--accent-bg` / `--accent-border` | `#B91C1C` / `#FEF2F2` / `#DC2626` | `#F87171` / `rgba(248,113,113,0.12)` / `rgba(248,113,113,0.5)` | Single restrained focal signal (gaps, blind spots, critical state) |
+| `--red` / `--red-bg` / `--red-border` | `#B91C1C` / `#FEF2F2` / `#DC2626` | `#F87171` / `rgba(248,113,113,0.12)` / `rgba(248,113,113,0.5)` | Blocked, error, or blind-spot signal |
+| `--amber` / `--amber-bg` / `--amber-border` | `#B45309` / `#FFFBEB` / `#D97706` | `#FBBF24` / `rgba(251,191,36,0.12)` / `rgba(251,191,36,0.5)` | Partial coverage, waiting, or caution |
+| `--green` / `--green-bg` / `--green-border` | `#15803D` / `#ECFDF5` / `#16A34A` | `#4ADE80` / `rgba(74,222,128,0.12)` / `rgba(74,222,128,0.5)` | Recommended option or confirmed healthy state |
 
 ---
 
 ## 3. Typography & Zero-Dependency Primitive Kit
 
-- **Studio Type Pair (Never AI-default `Inter` / `Roboto`):**
-  Load **`IBM Plex Sans`** (`400;500;600;700`) + **`IBM Plex Mono`** (`500;600;700`) via Google Fonts (`display=swap`), with clean system fallbacks so offline `file://` opens stay sharp. Use `font-variant-numeric: tabular-nums` on all metrics, timestamps, and counters.
-- **No external CSS/JS frameworks required:** Starter templates inline the canonical tokens, a clean CSS reset, `:focus-visible` outlines, styled inline `<code>`, and reusable real-surface CSS primitives — **zero remote JS** and **100% standalone offline HTML**.
+- **Primary Font:** Load **`IBM Plex Sans`** (`400;500;600;700`) via Google Fonts (`display=swap`) with clean system sans fallbacks. Load `IBM Plex Mono` only if rendering code/SQL blocks.
+- **100% Standalone Offline HTML:** Zero external CSS/JS frameworks required. Starter templates inline the canonical tokens, clean reset, `:focus-visible` rings, keyboard arrow handler (`← / →`), and View Transitions helper (`SDT.transition()`).
 
-### Built-In Primitive Classes (Ready in `vision.html`, `deck.html`, `overview.html`)
+### Dynamic Visual Archetypes (Pick the Form That Fits the Problem)
 
-| Surface / Layout | Classes |
-|---|---|
-| **Calm 2-Zone Story Shell** | `.shell`, `.story-rail`, `.story-item` (+ `.active`), `.stage`, `.actor` (+ `.spotlight` / `.spotlight-green` / `.recessed`) |
-| **Scene Setup Brief** | `.brief-rows`, `.brief-row` (+ `.brief-problem`), `.options-grid`, `.opt-tile` (+ `.opt-chosen`) |
-| **Shared Starting State** | `.shared-strip` (single compact strip placed once above `.compare-grid`) |
-| **A vs. B Columns** | `.compare-grid`, `.opt-col` (+ `.recommended`), `.opt-head`, `.opt-id`, `.letter`, `.opt-name`, `.opt-sub`, `.opt-body`, `.opt-foot` |
-| **Status & Verdict Pills** | `.badge`, `.badge-red`, `.badge-amber`, `.badge-green`, `.badge-neutral`, `.badge-accent` |
-| **Spotlight & Recede** | `.recessed`, `.spot`, `.spot-red`, `.spot-amber`, `.spot-green`, `.spot-accent`, `.spot-top`, `.spot-tag` |
-| **Kanban / Queue Board** | `.board`, `.kcol`, `.kcol-head`, `.kcard` (+ `.spot .spot-*`), `.kcard-title`, `.kcard-meta` |
-| **Metric Hero & Table** | `.metric-hero` (+ `.hero-red` / `.hero-green`), `.big-num`, `.big-sub`, `.tbl` (`tr.recessed`, `tr.spot-r`, `tr.spot-g`, `.num`) |
-| **Slack / Chat Thread** | `.slack-list`, `.smsg` (+ `.smsg-red` / `.smsg-green` / `.smsg-quiet`), `.smsg-sub`, `.sthread` |
-| **Backend Trace / Timeline** | `.trace-list`, `.trace-row` (+ `.trace-red` / `.trace-amber` / `.trace-green` / `.recessed`), `.trace-time`, `.trace-actor`, `.trace-msg` |
-| **Overview Grid / Contracts** | `.stage-card`, `.grid-2`, `.grid-3`, `.kv-list`, `.kv-row` |
+| Problem Shape | Visual Form | Progressive Reveal |
+|---|---|---|
+| **Spatial / Structural** *(capability maps, coverage baselines, architectures, dependencies)* | **Full-width Map / Matrix + inline SVG connectors** | Map structure → Overlay demand/data → Expose silent gaps → Click to decide |
+| **Experiential / UI** *(dashboards, editors, pricing/RBAC screens, workspaces)* | **Live Interactive Product Surface** | Core outcome screen → Trigger key action → Inspect state change |
+| **Temporal / Lifecycle** *(auth rotation, weekly rhythm, downgrade, DB migration)* | **Playable Timeline / Trace (`▶ Play` + `← →`)** | Steady state → Trigger event → Fault / edge case → Recovery |
+| **Decision / Trade-Off** *(A vs. B structural forks)* | **Flat Side-by-Side Comparison (`deck.html`)** | Shared starting strip once above → Quiet monochrome Option A vs. Option B |
 
 ---
 
-## 4. Hard Anti-Slop Quality Gate
+## 4. Two-Part Quality Gate (Automated + Visual Eyes)
 
-Before presenting any HTML visual to the user, run the mandatory gate and verify `0` findings alongside a visual Squint Test at `1400×820`:
+Before presenting any HTML visual to the user:
 
-```bash
-python3 <skill-dir>/scripts/serve.py <path-to-html-or-dir> --check
-```
-
-- Runs hardened static checks **plus** rendered `impeccable detect --viewport 1400x820` on `file://` URLs (pass `--offline` in airgapped sandboxes).
-- **Zero competing spotlights**, **zero side-tab accent borders**, **zero nested cards**, **zero cream/beige reflex backgrounds**, **zero `Inter` / `Roboto` defaults**, **zero undersized text (`< 12px`)**, **zero WCAG AA contrast failures**, **zero emoji as UI icons**, and **zero raw markdown backticks** in visible HTML.
+1. **Automated anti-slop gate (`0` findings):**
+   ```bash
+   python3 <skill-dir>/scripts/serve.py <path-to-html-or-dir> --check
+   ```
+   *(Runs static checks + rendered `impeccable detect --viewport 1400x820` on `file://`; pass `--offline` in airgapped sandboxes.)*
+2. **Visual self-inspection (`1400×820`):**
+   Render or open the page and inspect it with your own eyes — catch anything automated linters miss (overlapping SVG labels, awkward line wraps, redundant repeated labels, crowded cards, or unclear commentary) before sharing the URL.

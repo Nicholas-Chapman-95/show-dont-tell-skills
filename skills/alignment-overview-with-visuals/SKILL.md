@@ -22,8 +22,8 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
 1. **Storyboard first + Scene Setup in Chapter 1.**
    - Write the chapter table (`Chapter | Message | Spotlight | Visual | Motion`) in `<session-dir>/STORYBOARD.md` before building `overview.html`.
    - **Chapter 1 (`Set the scene`)** must ground a cold-start reader in the **Situation**, **Problem**, **Goal**, and zoomed-out system map before showing schemas or lifecycles.
-2. **Calm 2-zone shell + One-Spotlight Law.**
-   - Use `templates/overview.html` (slim topbar + quiet neutral left Chapter Rail + top-aligned spacious right Stage + single-line bottom note bar). Keep strictly **ONE spotlight** per chapter so the viewer always knows where to look.
+2. **Quiet Studio language + crystal-clear commentary + `← / →` keyboard arrows.**
+   - Use `templates/overview.html` (light unified topbar with `← → keys` hint, single `IBM Plex Sans` font, 95% calm monochrome + 1 restrained accent, and crisp chapter commentary). Be visually ambitious where helpful (inline SVG system maps, interactive state matrices, animated flows) while keeping every screen uncluttered.
 3. **Animate how the system moves — don't build 6 static tables.**
    - On lifecycle and failure-mode chapters, include an interactive `▶ Play` or state-change trigger wrapped in `SDT.transition()` with persistent actors (`view-transition-name`) so a cold-start reader literally watches requests, roles, or phases move.
 4. **Domain-adaptive chapters (5–6 crisp chapters).**
@@ -56,12 +56,12 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
 
 Share **`http://127.0.0.1:8765/`** (the single live session URL).
 
-### 3. Build, Gate-Check & Pass the ICM Walk Test
+### 3. Build, Gate-Check & Run Cold-Start Visual Review
 
-- Keep every chapter `data-kind="locked"` with a short plain-English `data-title`.
+- Keep every chapter `data-kind="locked"` with a short plain-English `data-title` and crystal-clear commentary navigable via `← / →` keyboard arrows.
 - Run the mandatory anti-slop gate (pass `--offline` in airgapped sandboxes):
   ```bash
   python3 <this-skill-dir>/scripts/serve.py <session-dir>/03-overview/overview.html --check
   ```
   Fix every finding until exit `0`.
-- Verify the **ICM Walk Test**: open `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` as a cold-start reader — confirm it works 100% offline (`file://`), answers *Situation / Problem / Goal*, and leaves zero open ambiguities.
+- **Visually inspect at `1400×820` and run a cold-start review:** open `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` as a first-time reader — confirm zero visual overlaps or crowding, 100% offline `file://` rendering, and zero open ambiguities.

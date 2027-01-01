@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics Coverage Map — Guided Outcome Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --canvas: #f8f9fa;
+      --surface: #ffffff;
+      --recessed: #eff1f4;
+      --ink: #111318;
+      --muted: #525866;
+      --border: #e2e5ea;
+      --border-strong: #c8cdd6;
+
+      /* Strictly ONE restrained focal accent — used only for the single signal on screen */
+      --signal: #b91c1c;
+      --signal-soft: #fef2f2;
+
+      --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
+      --shadow-lift: 0 10px 28px rgba(17, 19, 24, 0.075), 0 1px 3px rgba(17, 19, 24, 0.04);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html.dark, html[data-theme="dark"] {
+      --canvas: #0d0f12;
+      --surface: #15181e;
+      --recessed: #1c2028;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #272c36;
+      --border-strong: #3b4250;
+      --signal: #f87171;
+      --signal-soft: rgba(248, 113, 113, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-lift: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    ::view-transition-group(*) {
+      animation-duration: 260ms;
+      animation-timing-function: var(--ease-out);
+    }
+    ::view-transition-group(topbar) { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        transition: none !important; animation: none !important;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--canvas); color: var(--ink);
+      font-family: var(--font); font-size: 14.5px; line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+    h1, h2, p { margin: 0; }
+    :is(button, [tabindex]):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    /* Light, Quiet Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      view-transition-name: topbar;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+
+    .step-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .step-tab {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .step-tab:hover { color: var(--ink); background: var(--recessed); }
+    .step-tab.active { background: var(--ink); color: var(--surface); font-weight: 600; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .kbd-hint { font-size: 12.5px; color: var(--muted); padding: 0 4px; white-space: nowrap; }
+    .subtle-btn {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .subtle-btn:hover { border-color: var(--border-strong); background: var(--recessed); }
+
+    /* Spacious Centered Stage */
+    .stage {
+      max-width: 1220px; margin: 0 auto;
+      padding: 32px 36px 44px;
+      display: flex; flex-direction: column; gap: 26px;
+    }
+
+    /* Guided Commentary Header */
+    .guide-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 20px 32px;
+    }
+    .guide-copy { max-width: 64ch; display: flex; flex-direction: column; gap: 7px; }
+    .step-label { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .guide-title {
+      font-size: clamp(23px, 2.35vw, 29px); font-weight: 600;
+      letter-spacing: -0.025em; line-height: 1.18; color: var(--ink);
+    }
+    .guide-sub { font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+    .guide-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-primary {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ink);
+      background: var(--ink); color: var(--surface);
+      font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-secondary {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink);
+      font-size: 13.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+
+    /* Value-Chain Flow SVG Ribbon (Crisp Architectural Geometry) */
+    .flow-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .flow-svg { width: 100%; height: 26px; display: block; }
+
+    /* Clean 4-Stage Grid */
+    .map-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px; align-items: start;
+    }
+    @media (max-width: 900px) { .map-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .stage-col { display: flex; flex-direction: column; gap: 14px; }
+    .stage-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 600; color: var(--ink);
+    }
+    .stage-arrow { color: var(--muted); font-weight: 400; }
+
+    /* Quiet Architectural Capability Card */
+    .node {
+      width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: default;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .node.is-clickable { cursor: pointer; }
+    .node.is-clickable:hover { border-color: var(--border-strong); }
+
+    /* Calm Monochrome Receding (WCAG AA >= 6.5:1) */
+    .node.is-receded {
+      background: var(--recessed); border-color: transparent; box-shadow: none;
+    }
+    .node.is-receded .node-name,
+    .node.is-receded .node-desc,
+    .node.is-receded .bar-val { color: var(--muted); font-weight: 400; }
+
+    /* Quiet Focus States (Pure White Elevated + Crisp Hairline — ZERO Loud Pastel Fills!) */
+    .node.is-spotlight {
+      background: var(--surface);
+      border: 1.5px solid var(--signal);
+      box-shadow: var(--shadow-lift);
+    }
+    .node.is-selected {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-lift);
+    }
+    .node.is-queued {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      box-shadow: var(--shadow-lift);
+    }
+
+    .node-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .node-name { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+    .node-desc { font-size: 13.5px; color: var(--muted); line-height: 1.48; }
+
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+    .dot-signal { background: var(--signal); }
+    .dot-muted { background: var(--border-strong); }
+
+    .bar-block { display: flex; flex-direction: column; gap: 7px; padding-top: 2px; }
+    .bar-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+    .bar-lbl { color: var(--muted); }
+    .bar-val { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .bar-val.is-signal { color: var(--signal); }
+
+    .bar-track { width: 100%; height: 5px; border-radius: 999px; background: var(--recessed); overflow: hidden; }
+    .node.is-receded .bar-track { background: var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--ink); transition: width 360ms var(--ease-out); }
+    .node.is-receded .bar-fill { background: #9ca3af; }
+
+    .node-foot {
+      padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .foot-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .foot-item.is-signal { color: var(--signal); font-weight: 600; }
+    .foot-item.is-ink { color: var(--ink); font-weight: 600; }
+
+    /* Single Calm Takeaway + Proportional Coverage Meter */
+    .takeaway {
+      padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .takeaway-copy { max-width: 66ch; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+    .takeaway-copy strong { color: var(--ink); font-weight: 600; }
+    .takeaway-copy .signal-txt { color: var(--signal); font-weight: 600; }
+
+    .takeaway-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .meter-wrap { display: flex; flex-direction: column; gap: 5px; min-width: 170px; }
+    .meter-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+    .meter-top strong { color: var(--ink); font-weight: 600; }
+    .meter-bar {
+      width: 100%; height: 6px; border-radius: 999px; background: var(--recessed);
+      display: flex; overflow: hidden; gap: 2px;
+    }
+    .seg-sup { background: var(--ink); height: 100%; }
+    .seg-q1  { background: #525866; height: 100%; }
+    .seg-gap { background: var(--signal); height: 100%; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Analytics Coverage Map</span>
+    <nav id="stepNav" class="step-nav" aria-label="Walkthrough steps"></nav>
+    <div class="top-actions">
+      <span class="kbd-hint" aria-label="Use left and right arrow keys to step through">← → keys</span>
+      <button id="playBtn" class="subtle-btn" type="button">▶ Play</button>
+      <button id="themeBtn" class="subtle-btn" type="button" title="Toggle light/dark">◐</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section id="guideHead" class="guide-head"></section>
+    <section class="flow-wrap">
+      <svg id="flowSvg" class="flow-svg" viewBox="0 0 1148 26" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="mapGrid" class="map-grid"></div>
+    </section>
+    <section id="takeaway" class="takeaway"></section>
+  </main>
+
+  <script>
+    const STAGES = [
+      { id: 'acquire', name: '1. Acquire' },
+      { id: 'convert', name: '2. Convert' },
+      { id: 'retain',  name: '3. Retain' },
+      { id: 'finance', name: '4. Finance' }
+    ];
+
+    const NODES = [
+      {
+        id: 'cac', stage: 'acquire', name: 'Channel Spend & CAC',
+        desc: 'Tracks paid and organic spend against profitable demand.',
+        requests: 138, coverage: 'supported', queued: false
+      },
+      {
+        id: 'traffic', stage: 'acquire', name: 'Funnel Traffic',
+        desc: 'Measures landing volume and drop-off before checkout.',
+        requests: 94, coverage: 'supported', queued: false
+      },
+      {
+        id: 'conversion', stage: 'convert', name: 'Quote-to-Book Rate',
+        desc: 'Core commercial conversion rate reviewed every Monday.',
+        requests: 162, coverage: 'supported', queued: false
+      },
+      {
+        id: 'elasticity', stage: 'convert', name: 'Price & Promo Elasticity',
+        desc: 'Shows whether discounts lift volume or only erode margin.',
+        requests: 0, coverage: 'none', queued: false, blindspot: true,
+        whyZero: 'Pricing analysts know no promo-control table exists, so they stopped asking and pull CSVs manually.'
+      },
+      {
+        id: 'support', stage: 'retain', name: 'Support Contact Drivers',
+        desc: 'Links post-purchase friction and refund tickets to root causes.',
+        requests: 68, coverage: 'partial', queued: false
+      },
+      {
+        id: 'renewal', stage: 'retain', name: 'Renewal Risk & Churn',
+        desc: 'Flags at-risk accounts early enough for teams to intervene.',
+        requests: 0, coverage: 'none', queued: false, blindspot: true,
+        whyZero: 'Account leads stopped asking the assistant because no unified account-health table exists yet.'
+      },
+      {
+        id: 'revenue', stage: 'finance', name: 'Net Revenue & Refunds',
+        desc: 'Reconciles booked revenue against refunds and settlements.',
+        requests: 118, coverage: 'supported', queued: false
+      },
+      {
+        id: 'margin', stage: 'finance', name: 'Supplier Margin Leakage',
+        desc: 'Catches invoice mismatches and missed contract rebates.',
+        requests: 0, coverage: 'none', queued: false, blindspot: true,
+        whyZero: 'Supplier invoices live outside the warehouse today, so finance reconciles manually every quarter.'
+      }
+    ];
+
+    const STEPS = [
+      {
+        id: 'map',
+        tab: '1. Business map',
+        kicker: 'Step 1 of 4',
+        title: 'First, agree on what the business does — before looking at requests',
+        sub: 'Eight core capabilities across four stages. Nothing is filtered by past chat volume yet.'
+      },
+      {
+        id: 'requests',
+        tab: '2. Overlay requests',
+        kicker: 'Step 2 of 4',
+        title: 'Next, overlay what teams actually asked in the last 30 days',
+        sub: 'Questions cluster around capabilities that already have trusted data — while three critical areas show zero requests.'
+      },
+      {
+        id: 'blindspots',
+        tab: '3. Expose blind spots',
+        kicker: 'Step 3 of 4',
+        title: 'Zero requests does not mean low priority — it exposes where analytics is blind',
+        sub: 'Starting from the business map keeps three silent gaps visible even when nobody asked about them.'
+      },
+      {
+        id: 'decide',
+        tab: '4. Decide Q1 scope',
+        kicker: 'Step 4 of 4',
+        title: 'Click any gap on the map to add it to the Q1 build plan',
+        sub: 'Turn silent blind spots and partial gaps into concrete roadmap choices.'
+      }
+    ];
+
+    let stepIdx = 0;
+    let selectedId = 'renewal';
+    let playTimer = null;
+
+    const stepNav = document.getElementById('stepNav');
+    const guideHead = document.getElementById('guideHead');
+    const flowSvg = document.getElementById('flowSvg');
+    const mapGrid = document.getElementById('mapGrid');
+    const takeaway = document.getElementById('takeaway');
+    const playBtn = document.getElementById('playBtn');
+
+    function tRender(fn) {
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(fn);
+      } else { fn(); }
+    }
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      document.documentElement.classList.toggle('dark', next === 'dark');
+    });
+
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      playBtn.textContent = '▶ Play';
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (playTimer) { stopPlay(); return; }
+      playBtn.textContent = '⏸ Pause';
+      if (stepIdx === STEPS.length - 1) { stepIdx = 0; tRender(renderAll); }
+      playTimer = setInterval(() => {
+        if (stepIdx < STEPS.length - 1) { stepIdx += 1; tRender(renderAll); }
+        else stopPlay();
+      }, 3200);
+    });
+
+    function renderFlowSvg() {
+      /* Clean architectural SVG spine connecting the 4 value-chain stages */
+      const centers = [136, 428, 720, 1012];
+      const highlight = stepIdx === 2 ? [1, 2, 3] : [];
+      const nodes = centers.map((cx, i) => {
+        const isHot = highlight.includes(i);
+        const fill = isHot ? 'var(--signal)' : 'var(--ink)';
+        return `<circle cx="${cx}" cy="13" r="${isHot ? 5 : 3.5}" fill="${fill}" />`;
+      }).join('');
+      const arcs = centers.slice(0, -1).map((cx, i) => {
+        const next = centers[i + 1];
+        const mid = (cx + next) / 2;
+        const active = stepIdx >= 2 && i >= 1;
+        return `<path d="M ${cx + 8} 13 Q ${mid} ${active ? 4 : 13} ${next - 10} 13" fill="none" stroke="${active ? 'var(--signal)' : 'var(--border-strong)'}" stroke-width="${active ? 1.5 : 1.2}" />`;
+      }).join('');
+      flowSvg.innerHTML = arcs + nodes;
+    }
+
+    function renderNav() {
+      stepNav.innerHTML = STEPS.map((s, i) => `
+        <button type="button" class="step-tab ${i === stepIdx ? 'active' : ''}" data-step="${i}">${s.tab}</button>
+      `).join('');
+      stepNav.querySelectorAll('[data-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPlay();
+          stepIdx = Number(btn.dataset.step);
+          tRender(renderAll);
+        });
+      });
+    }
+
+    function renderHead() {
+      const s = STEPS[stepIdx];
+      const nextLabel = stepIdx < STEPS.length - 1 ? `Next: ${STEPS[stepIdx + 1].tab.replace(/^\d+\.\s*/, '')} →` : '↺ Replay';
+      guideHead.innerHTML = `
+        <div class="guide-copy">
+          <div class="step-label">${s.kicker}</div>
+          <h1 class="guide-title">${s.title}</h1>
+          <p class="guide-sub">${s.sub}</p>
+        </div>
+        <div class="guide-controls">
+          ${stepIdx > 0 ? '<button type="button" class="btn-secondary" id="backBtn">← Back</button>' : ''}
+          <button type="button" class="btn-primary" id="nextBtn">${nextLabel}</button>
+        </div>
+      `;
+      const back = document.getElementById('backBtn');
+      if (back) back.addEventListener('click', () => { stopPlay(); stepIdx = Math.max(0, stepIdx - 1); tRender(renderAll); });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        stopPlay();
+        stepIdx = (stepIdx + 1) % STEPS.length;
+        tRender(renderAll);
+      });
+    }
+
+    function renderMap() {
+      const maxReq = 165;
+      mapGrid.innerHTML = STAGES.map((st, idx) => {
+        const items = NODES.filter(n => n.stage === st.id);
+        return `
+          <div class="stage-col">
+            <div class="stage-head">
+              <span>${st.name}</span>
+              ${idx < STAGES.length - 1 ? '<span class="stage-arrow" aria-hidden="true">→</span>' : ''}
+            </div>
+            ${items.map(n => {
+              const pct = n.requests === 0 ? 0 : Math.max(10, Math.round((n.requests / maxReq) * 100));
+              let cls = '';
+              let footHtml = '';
+              let clickable = false;
+
+              if (stepIdx === 0) {
+                cls = '';
+              } else if (stepIdx === 1) {
+                cls = n.requests === 0 ? 'is-receded' : '';
+                const statusTxt = n.coverage === 'supported' ? 'Trusted data' : n.coverage === 'partial' ? 'Partial data' : 'No data product';
+                footHtml = `<span class="foot-item">${statusTxt}</span>`;
+              } else if (stepIdx === 2) {
+                clickable = Boolean(n.blindspot);
+                if (n.blindspot) {
+                  cls = n.id === selectedId ? 'is-selected' : 'is-spotlight';
+                  footHtml = `<span class="foot-item is-signal"><span class="status-dot dot-signal"></span>Blind spot · No data</span>`;
+                } else {
+                  cls = 'is-receded';
+                  footHtml = `<span class="foot-item">${n.coverage === 'supported' ? 'Supported' : 'Partial data'}</span>`;
+                }
+              } else {
+                clickable = n.coverage !== 'supported';
+                if (n.queued) {
+                  cls = 'is-queued';
+                  footHtml = `<span class="foot-item is-ink">✓ Added to Q1 plan</span><span>Remove</span>`;
+                } else if (n.blindspot) {
+                  cls = 'is-spotlight';
+                  footHtml = `<span class="foot-item is-signal"><span class="status-dot dot-signal"></span>Blind spot</span><span>Add →</span>`;
+                } else if (n.coverage === 'partial') {
+                  cls = '';
+                  footHtml = `<span class="foot-item"><span class="status-dot dot-muted"></span>Partial data</span><span>Add →</span>`;
+                } else {
+                  cls = 'is-receded';
+                  footHtml = `<span class="foot-item">Supported</span>`;
+                }
+              }
+
+              return `
+                <button type="button" class="node ${cls} ${clickable ? 'is-clickable' : ''}" data-node="${n.id}" style="view-transition-name: node-${n.id};">
+                  <div class="node-head">
+                    <span class="node-name">${n.name}</span>
+                  </div>
+                  ${stepIdx === 0 ? `<p class="node-desc">${n.desc}</p>` : `
+                    <div class="bar-block">
+                      <div class="bar-meta">
+                        <span class="bar-lbl">Requests (30d)</span>
+                        <span class="bar-val ${n.requests === 0 && stepIdx >= 2 && !n.queued ? 'is-signal' : ''}">${n.requests}</span>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+                    </div>
+                  `}
+                  ${footHtml ? `<div class="node-foot">${footHtml}</div>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+
+      mapGrid.querySelectorAll('[data-node]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = NODES.find(x => x.id === btn.dataset.node);
+          if (!n) return;
+          if (stepIdx === 2 && n.blindspot) {
+            stopPlay();
+            selectedId = n.id;
+            tRender(renderAll);
+          } else if (stepIdx === 3 && n.coverage !== 'supported') {
+            stopPlay();
+            n.queued = !n.queued;
+            tRender(renderAll);
+          }
+        });
+      });
+    }
+
+    function renderTakeaway() {
+      const supported = NODES.filter(n => n.coverage === 'supported').length;
+      const queued = NODES.filter(n => n.queued).length;
+      const gaps = NODES.filter(n => n.blindspot && !n.queued).length;
+      const total = NODES.length;
+
+      const meterHtml = `
+        <div class="meter-wrap">
+          <div class="meter-top"><span>Coverage</span><strong>${supported + queued} / ${total}</strong></div>
+          <div class="meter-bar" aria-hidden="true">
+            <div class="seg-sup" style="width:${(supported / total) * 100}%"></div>
+            ${queued > 0 ? `<div class="seg-q1" style="width:${(queued / total) * 100}%"></div>` : ''}
+            ${gaps > 0 ? `<div class="seg-gap" style="width:${(gaps / total) * 100}%"></div>` : ''}
+          </div>
+        </div>
+      `;
+
+      if (stepIdx === 0) {
+        takeaway.innerHTML = `
+          <p class="takeaway-copy"><strong>Question to align on:</strong> Does this 4-stage map capture what the business does before we classify assistant conversations against it?</p>
+          <div class="takeaway-right"><span style="font-size:13.5px;font-weight:600;">8 capabilities · 4 stages</span></div>
+        `;
+      } else if (stepIdx === 1) {
+        takeaway.innerHTML = `
+          <p class="takeaway-copy"><strong>What chat logs alone hide:</strong> 512 of 580 requests landed on areas with existing marts, while three critical capabilities recorded <strong>0 requests</strong>.</p>
+          <div class="takeaway-right"><span style="font-size:13.5px;font-weight:600;">580 requests · 30 days</span></div>
+        `;
+      } else if (stepIdx === 2) {
+        const sel = NODES.find(n => n.id === selectedId && n.blindspot) || NODES.find(n => n.blindspot);
+        takeaway.innerHTML = `
+          <p class="takeaway-copy"><span class="signal-txt">Why ${sel.name} has 0 requests:</span> ${sel.whyZero} Click any highlighted capability above to inspect the others.</p>
+          <div class="takeaway-right">${meterHtml}</div>
+        `;
+      } else {
+        takeaway.innerHTML = `
+          <p class="takeaway-copy"><strong>Q1 roadmap impact:</strong> ${queued === 0 ? 'Click any unbuilt gap above to include it in Q1 and watch planned coverage update.' : `Queued ${queued} gap${queued > 1 ? 's' : ''} for Q1 — planned assistant coverage rises from ${supported}/${total} to ${supported + queued}/${total}.`}</p>
+          <div class="takeaway-right">
+            ${meterHtml}
+            ${queued < 3 ? '<button type="button" class="btn-primary" id="queueAllBtn">Add all 3 blind spots</button>' : '<button type="button" class="btn-secondary" id="resetBtn">Reset</button>'}
+          </div>
+        `;
+        const qAll = document.getElementById('queueAllBtn');
+        if (qAll) qAll.addEventListener('click', () => { NODES.forEach(n => { if (n.blindspot) n.queued = true; }); tRender(renderAll); });
+        const rBtn = document.getElementById('resetBtn');
+        if (rBtn) rBtn.addEventListener('click', () => { NODES.forEach(n => { n.queued = false; }); tRender(renderAll); });
+      }
+    }
+
+    function renderAll() {
+      renderNav();
+      renderHead();
+      renderFlowSvg();
+      renderMap();
+      renderTakeaway();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { stopPlay(); stepIdx = (stepIdx + 1) % STEPS.length; tRender(renderAll); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')  { stopPlay(); stepIdx = (stepIdx - 1 + STEPS.length) % STEPS.length; tRender(renderAll); }
+    });
+
+    const hashStep = location.hash.replace(/^#/, '');
+    const startIdx = STEPS.findIndex(s => s.id === hashStep);
+    if (startIdx !== -1) stepIdx = startIdx;
+    renderAll();
+  </script>
+</body>
+</html>

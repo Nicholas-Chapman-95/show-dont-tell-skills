@@ -62,5 +62,5 @@ docs/visual-spec/<slug>/
 ```
 
 - **One live browser tab (`http://127.0.0.1:8765/`):** Start `serve.py` once in the background and share **`http://127.0.0.1:8765/`**. When moving to the next step, run `--init-only --activate` so `CONTEXT.md` switches `/` automatically — never make the user juggle multiple tabs.
-- **Plain human language:** Keep user-facing visuals completely free of internal jargon (no *"on disk"*, *"ICM"*, *"policy fork"*, or *"Walk Test"* in UI text).
-- **Quality gate:** Run `scripts/serve.py <file> --check` (`0` findings) before sharing, and confirm someone with zero chat history can open the finished folder and understand the outcome and spec immediately.
+- **Plain commentary & keyboard navigation:** Keep user-facing visuals completely free of internal jargon (no *"on disk"*, *"ICM"*, *"policy fork"*, or *"Walk Test"* in UI text), pair every step with crisp plain-English commentary, and support `← / →` keyboard arrows throughout.
+- **2-part quality gate:** Run `scripts/serve.py <file> --check` (`0` findings) **and visually inspect the rendered `1400×820` screenshot** before sharing, confirming someone with zero chat history can open the finished folder and understand the outcome and spec immediately.

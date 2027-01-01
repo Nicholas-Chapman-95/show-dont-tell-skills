@@ -30,18 +30,19 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
    - **Outcome-first check:** Ask yourself *"could someone agree with every screen here and still disagree about what we are building?"* If yes, pull back from the workflow and show the finished outcome first.
    - **Show the full decision frame, not only observed inputs:** For maps, baselines, coverage, or prioritization views, surface meaningful gaps even when observed requests or activity are zero so the user can see what is missing, not just what already showed up.
    - Plan 3–5 beats in a 4-column table: `Step | 1. Message | 2. Spotlight (1 Focus Only) | 3. Visual | 4. Motion`.
-3. **Use the calm 2-zone shell + One-Spotlight Law.**
-   - Left = quiet neutral Story Rail (only the active step opens; zero orange border on the rail).
-   - Right = top-aligned persistent Stage with **strictly ONE spotlight** per step and **1–3 persistent actors** (never filler lists of 6 fake names or 2×2 text cards).
-4. **Pick the right playable archetype (do NOT force an AI chat sidebar or review workflow everywhere):**
-   - **Outcome / Decision View** *(shared map, coverage baseline, prioritization view)*: The finished artifact in use showing what someone can see or decide — including zero-activity gaps — with interactive filters or lenses.
-   - **Product / Workflow UI** *(billing, RBAC, checkout)*: Direct product controls across key moments (opening on the target end state).
-   - **AI-Assisted / Team Workspace** *(planning partner, triage copilot)*: Outcome view + natural steering chips.
-   - **Backend / Operational Lifecycle** *(token rotation, DB migration, failover)*: Playable trace + fault/rollback triggers.
+3. **Use Guided Progressive Reveal with crystal-clear commentary and keyboard arrows (`← / →`).**
+   - Open directly on the **real artifact** (never block Step 1 with a text-only `Situation / Stakes / Goal` brief card), and reveal **one layer at a time** across 3–4 spacious steps (`Structure → Overlay Signal → Expose Gap → Interactive Decision`) so the screen never feels crowded.
+   - Give every step **ultra-clear commentary**: a plain-English headline (`≤ 14 words`), 1 crisp sentence explaining what you are looking at, and a calm takeaway/question below the visual — always navigable via **`←` / `→` keyboard arrows** (with a quiet `← → keys` hint in the top bar).
+   - Keep the visual language **quiet and unified** (`IBM Plex Sans` with `tabular-nums`, light `#FFFFFF` topbar + `#F8F9FA` canvas, 95% calm monochrome + strictly **one** restrained accent hue — zero 5-colour pastel fills, zero orange debug outlines, and zero monospace UI badge clutter).
+4. **Be visually ambitious when the situation calls for it — match the artifact to the problem shape:**
+   - **Spatial Map / Coverage Matrix** *(shared business map, coverage baseline, dependency graph)*: Full-width visual map or inline SVG diagram with proportional encodings and interactive lenses showing what someone can see or decide — including zero-activity blind spots.
+   - **Live Product Surface** *(billing, RBAC, checkout, dashboard)*: Realistic interactive UI where controls mutate state directly.
+   - **AI-Assisted / Team Workspace** *(planning partner, triage copilot)*: Outcome view + natural steering controls.
+   - **Backend / Operational Lifecycle** *(token rotation, DB migration, failover)*: Playable trace or inline SVG timeline with fault/rollback triggers.
 5. **One meaningful motion per beat + live interactivity.**
-   - Keep persistent actors on stage with stable `view-transition-name` values so `SDT.transition()` glides cleanly between beats, plus at least 2 interactive clicks beyond `▶ Play`.
-6. **Pass the anti-slop gate with `0` findings.**
-   - Start from `templates/vision.html` and verify with `scripts/serve.py <session-dir>/01-vision/vision.html --check` before sharing.
+   - Keep persistent actors on stage with stable `view-transition-name` values so `SDT.transition()` glides cleanly between beats, plus at least 2 interactive clicks beyond `▶ Play` and `← / →`.
+6. **Pass the 2-part quality gate before sharing.**
+   - Start from `templates/vision.html`, run `scripts/serve.py <session-dir>/01-vision/vision.html --check` (`0` findings), **and visually inspect the rendered `1400×820` screenshot** to catch anything linters miss (SVG overlaps, wrapped footers, crowding, or unclear commentary).
 
 ---
 

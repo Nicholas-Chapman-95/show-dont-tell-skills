@@ -24,8 +24,9 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
    - **Build a side-by-side visual** when Option A and Option B change **structure, sequence, state transitions, data rows, lock queues, or what a human sees on screen**.
    - **Ask in 2 lines of plain chat** when the fork is a **number, toggle, or yes/no rule** where boxes would only wrap sentences (e.g. *"5 free seats vs 3?"*, *"TTL 5m vs 15m?"*). Leave the browser completely untouched.
    - **Log BOTH visual (`#slide-id`) and plain-chat (`(chat)`) decisions in `DECISIONS.md`.**
-3. **Storyboard 1 row before adding each visual slide.**
-   - Append one row (`Message | Spotlight | Visual | Motion`) to `<session-dir>/STORYBOARD.md` so each slide has one clear point, one spotlight (the recommended/picked option), max 1 badge per option, and zero chrome bloat.
+3. **Storyboard 1 row before adding each visual slide — and keep the visual language quiet.**
+   - Append one row (`Commentary | Focus | Visual | Motion`) to `<session-dir>/00-scene/STORYBOARD.md` so each slide has ultra-clear commentary (headline + 1 crisp sentence), keyboard arrow navigation (`← / →`), one primary font (`IBM Plex Sans`), and 95% monochrome + 1 restrained accent (never 5-colour rainbow boxes).
+   - Reach for **ambitious, domain-native visuals** whenever helpful (inline SVG diagrams, matrices, proportional bars, real UI mocks, or lock timelines) rather than repeating generic boxes.
 4. **Reuse the same persistent actors from Vision.**
    - If coming from `vision-simulator-with-visuals`, keep the exact same scenario and characters (never invent unrelated examples mid-session). Fit every slide cleanly above the fold at `1400×820`.
 5. **Zero insider jargon.** Use plain English in slide titles and labels; record term boundaries in `DECISIONS.md` with an explicit *"Does NOT Mean"* column.
@@ -57,7 +58,7 @@ For each open fork in `02-grill/DECISIONS.md`:
    ```bash
    python3 <this-skill-dir>/scripts/serve.py <session-dir>/02-grill/index.html --check
    ```
-   Fix every finding until exit `0`. Save — the browser auto-reloads in place.
+   Fix every finding until exit `0`, and visually inspect the rendered `1400×820` slide for overlap or crowding. Save — the browser auto-reloads in place.
 4. **Ask one crisp question in chat (1–3 short sentences).** Point to the live visual and ask for their pick (or a note in the bottom bar).
 5. **Lock in the answer.** Convert the slide to `data-kind="locked"`, log the decision in `02-grill/DECISIONS.md`, remove it from *Open Forks*, and move to the next fork.
 

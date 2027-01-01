@@ -1,68 +1,62 @@
-# Storyboard & Spotlight Guide (`STORYBOARD.md`)
+# Storyboard & Progressive Reveal Guide (`STORYBOARD.md`)
 
-> **Principle:** Sketch the story before writing HTML, speak like a human, and give the viewer **one clear place to look** on every step.
+> **Principle:** Sketch the 3–4 guided beats before writing HTML, open directly on the real artifact, reveal one layer at a time, write crystal-clear plain-English commentary, and always support `← / →` keyboard navigation.
 
 ---
 
 ## 1. Sketch `00-scene/STORYBOARD.md` Before Writing HTML
 
-Before creating or rewriting `vision.html`, `index.html`, or `overview.html`, write a short 4-column table in `<session-dir>/00-scene/STORYBOARD.md`:
+Before creating `vision.html`, `index.html`, or `overview.html`, write a short 4-column plan in `<session-dir>/00-scene/STORYBOARD.md`:
 
-| Step | 1. Message (One Point) | 2. Spotlight (Where to Look) | 3. Visual | 4. Motion |
+| Step | 1. Commentary (Headline + 1 Clear Sentence) | 2. Focus (What Stands Out) | 3. Visual Layer Added | 4. Motion / Interaction |
 |---|---|---|---|---|
-| **1. Set the scene** | Plain-English context & intended outcome | Opening brief | Situation, stakes, and what success lets you decide | Target outcome enters Stage |
-| **2. End result in use** | What someone can now see or decide | The target artifact or decision view | Finished outcome (before workflow, tools, or edge cases) | One smooth `SDT.transition()` move |
-| **3. How it works (after outcome clicks)** | One plain-English workflow takeaway | The single highlighted step | Same layout, updated state | One smooth `SDT.transition()` move |
+| **1. End result / baseline** | Plain-English framing of the finished artifact | Whole structure (calm monochrome) | Core map, screen, or baseline state | Clean opening canvas |
+| **2. Overlay reality** | What happens when real demand, inputs, or actions hit | The key signal | Overlay bars, flows, or state update | Smooth `SDT.transition()` on same stage |
+| **3. Expose gap or decision** | Why the core insight or trade-off matters | 1–3 spotlighted items (rest recedes) | Highlighted gap + 1 takeaway line below | Recede noise, lift focal items |
+| **4. Interactive control** | Let the user test or prioritize directly | Live feedback on click | Interactive toggle / filter / decision | Direct click updates summary live |
 
-If you cannot name **one** spotlight and **one** clear move per step, the screen is doing too much — simplify it before writing HTML.
+If a step cannot state its **one clear takeaway** in a single plain-English sentence, simplify the visual before writing HTML.
 
 ---
 
-## 2. Start With the Intended Outcome (Never Cold Plunge, Never Guess From a Handoff)
+## 2. Start With the Intended Outcome (Never Guess From a Handoff)
 
-Never drop a viewer cold into random fake rows or a throwaway 1-liner — **and** never blindly fill out a rigid 4-box template when parts of it don't help:
-
-- **Always needed:** **Situation** (what we're looking at), **Stakes** (what breaks today), and **Intended Outcome** (what someone can see or decide when this exists).
 - **Separate three things before storyboarding:**
-  - **Intended outcome** — the end result in use and the decision it enables.
-  - **Latest project milestone / handoff next action** — useful background context, *not* automatically the goal.
-  - **Process / workflow** — how items are created, reviewed, or maintained to reach the outcome.
-- **Show the end result in use first:** Before simulating review workflows, tools, or edge cases, show what someone can now see or decide and confirm that result is right. (If someone could agree with every screen and still disagree about what you are building, pull back to the outcome.)
-- **Contextually helpful (include ONLY when it genuinely helps this step):**
-  - **Options / Alternatives** — only when weighing approaches (skip when the reader already chose the approach and just wants to see how it works).
-  - **Key pieces / people** — introduce only the 1–3 things the viewer will follow across steps.
-  - **Hard constraints** — only when a real limit shapes the design.
+  1. **Intended outcome** — what the finished thing lets someone see, understand, or decide in use.
+  2. **Latest project milestone / handoff next action** — useful background context, *not* automatically the goal.
+  3. **Process / workflow** — how individual items are created, reviewed, or maintained.
+- **Open on the end result in use:** Do not waste Step 1 on a text-only `Situation / Stakes / Goal` card. Put the 1-line framing in the crisp top commentary header and show the **real artifact** immediately so the user can react to what they will actually see and decide.
+- **Show the full decision frame:** For maps, baselines, or coverage views, surface meaningful gaps even when observed requests or activity are zero so silent blind spots stay visible.
 
 ---
 
-## 3. Write Like a Human (Zero Robot Jargon)
+## 3. Crystal-Clear Commentary & Zero Robot Jargon
 
-In every user-facing title, label, and sentence inside HTML visuals:
-- **Use everyday words** (*"saved in your project folder"*, *"simple question"*, *"summary & spec"*, *"anyone can open this later"*).
-- **Never leak internal engineering or AI-methodology jargon** into user-facing copy (no *"on disk"*, *"ICM disk state"*, *"Walk Test"*, *"policy fork"*, *"cold-start handoff"*, or *"persistent actors"* inside visible UI text).
-- **Never muddle two stories in one visual:** Keep an explainer of how a system works separate from a multi-step fictional example scenario.
+Every step must be effortlessly readable by a cold-start viewer stepping through with **`←` / `→` arrow keys**:
+- **Headline (`≤ 14 words`):** States the single point of this step in plain English.
+- **Subline (`1 sentence, ≤ 64ch`):** Explains *why* this matters or what changed on screen.
+- **Bottom takeaway line:** States the concrete question to align on or the live impact of clicking.
+- **Zero internal jargon:** Never leak internal skill/process terms into visible UI text (no *"on disk"*, *"ICM"*, *"Walk Test"*, *"policy fork"*, *"persistent actors"*, or *"cold-start handoff"*).
 
 ---
 
-## 4. The One-Spotlight Law (Clear Eye-Path)
+## 4. Quiet Monochrome + Guided Progressive Reveal
 
-1. **Strictly ONE spotlight on screen at a time.** Never put bright accent borders on both the left rail and the right stage.
-   - **Left Story Rail:** Calm neutral styling (`#FFFFFF` + `1px solid var(--border)` active item, bold `#0F172A` text, muted `#475569` inactive items — zero orange borders).
-   - **Right Stage:** The **single** focal card gets the `2px` accent/green border and elevation shadow.
-2. **Top-aligned composition:** Keep the left rail and right stage aligned on the same top baseline (`align-items: start`) with clean spacing (`~40–44px`) so there are no awkward voids.
-3. **Everything else stays quiet:** Secondary cards sit on flat `#E6EBF2` recessed surfaces with `#475569` text so your eye lands on the main point immediately.
+1. **Progressive disclosure beats dumping everything at once:** Keep each screen uncluttered (ideally `≤ 8` primary items on a map/board) and add data layers step by step (`Structure → Signal → Gap → Interactive Scope`) instead of showing every filter, KPI, and drawer on frame 1.
+2. **Restrained colour lets ambitious visuals shine:** Stay 95% monochrome (`#FFFFFF` + `#F8F9FA` + `#EFF1F4` + `#111318`) with **one** restrained accent hue (`--accent`) reserved strictly for the focal insight — freeing you to build rich inline SVG flows, matrices, and live product surfaces without visual chaos.
+3. **Keyboard arrows always work:** Every multi-step vision, grill deck, and overview binds `ArrowLeft` / `ArrowRight` and displays a quiet `← →` hint next to navigation controls.
 
 ---
 
 ## 5. Organized Session Folder & One Browser Tab
 
-Behind the scenes, keep each session cleanly organized in numbered folders so anyone (or a fresh agent) can open the folder later and immediately understand the full picture without reading chat history:
+Keep each session cleanly organized in numbered folders so anyone (or a fresh agent) can open the folder later without reading chat history:
 
 ```text
 docs/visual-spec/<slug>/
 ├── CONTEXT.md                 # Index: current stage and active: <rel-path>
-├── 00-scene/STORYBOARD.md     # Story plan written before HTML
-├── 01-vision/vision.html      # 1. Happy-path mockup to align on the goal
+├── 00-scene/STORYBOARD.md     # Short beat plan written before HTML
+├── 01-vision/vision.html      # 1. Guided progressive-reveal vision
 ├── 02-grill/
 │   ├── DECISIONS.md           # Every detail agreed in chat or side-by-side visuals
 │   ├── index.html             # 2. Side-by-side trade-off comparisons
@@ -70,5 +64,5 @@ docs/visual-spec/<slug>/
 └── 03-overview/overview.html  # 3. Final visual summary + spec to build against
 ```
 
-- **One live browser tab (`http://127.0.0.1:8765/`):** `serve.py` reads `active:` from `CONTEXT.md` and updates the user's single open tab automatically as you move from Vision → Grill → Summary.
-- **Self-contained check:** Before finishing, verify that someone opening `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` with zero chat history gets the full picture in under a minute.
+- **One live browser tab (`http://127.0.0.1:8765/`):** `serve.py` reads `active:` from `CONTEXT.md` and updates the single open tab automatically as you move from Vision → Grill → Overview.
+- **Self-contained check:** Before finishing, confirm someone opening `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` with zero chat history gets the full picture in under a minute.
