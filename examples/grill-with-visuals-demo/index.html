@@ -9,54 +9,56 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      --canvas: #f2f4f7;
+      --canvas: #f8f9fa;
       --surface: #ffffff;
-      --recessed: #e6ebf2;
-      --chrome: #0f172a;
-      --border: #cbd5e1;
-      --border-soft: #dce3ec;
-      --ink: #0f172a;
-      --muted: #475569;
+      --recessed: #eff1f4;
+      --chrome: #111318;
+      --border: #e2e5ea;
+      --border-soft: #eceef2;
+      --border-strong: #c8cdd6;
+      --ink: #111318;
+      --muted: #525866;
 
       --red: #b91c1c;
-      --red-bg: #fef2f2;
-      --red-border: #ef4444;
+      --red-bg: #ffffff;
+      --red-border: #dc2626;
       --red-solid: #b91c1c;
       --amber: #b45309;
-      --amber-bg: #fffbeb;
+      --amber-bg: #ffffff;
       --amber-border: #d97706;
       --amber-solid: #b45309;
       --green: #15803d;
-      --green-bg: #ecfdf5;
-      --green-border: #16a34a;
-      --green-solid: #15803d;
+      --green-bg: #ffffff;
+      --green-border: #111318;
+      --green-solid: #111318;
       --on-solid: #ffffff;
 
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --shadow-spot: 0 6px 18px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-spot: 0 10px 26px rgba(17, 19, 24, 0.07), 0 1px 3px rgba(17, 19, 24, 0.04);
     }
 
     html.dark, html[data-theme="dark"] {
-      --canvas: #0b0f17;
-      --surface: #131a26;
-      --recessed: #1a2333;
-      --chrome: #06090f;
-      --border: #293548;
-      --border-soft: #1f293a;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
+      --canvas: #0d0f12;
+      --surface: #15181e;
+      --recessed: #1c2028;
+      --chrome: #f3f4f6;
+      --border: #272c36;
+      --border-soft: #1f242d;
+      --border-strong: #3b4250;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
       --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.14);
-      --red-border: rgba(248, 113, 113, 0.55);
+      --red-bg: #15181e;
+      --red-border: rgba(248, 113, 113, 0.6);
       --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-bg: #15181e;
       --amber-border: rgba(251, 191, 36, 0.55);
       --green: #4ade80;
-      --green-bg: rgba(74, 222, 128, 0.14);
-      --green-border: rgba(74, 222, 128, 0.55);
-      --shadow-spot: 0 8px 22px rgba(0, 0, 0, 0.42);
+      --green-bg: #15181e;
+      --green-border: #f3f4f6;
+      --shadow-spot: 0 10px 26px rgba(0, 0, 0, 0.44);
     }
 
     ::view-transition-group(*) {
@@ -81,29 +83,31 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* High-Contrast Dark Ink Topbar */
+    /* Light Unified Topbar */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       view-transition-name: sdt-chrome;
-      background: var(--chrome); color: #ffffff;
-      padding: 11px 26px;
+      background: var(--surface); color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; margin-right: 10px; }
+    .topbar-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand { font-weight: 600; font-size: 14.5px; letter-spacing: -0.015em; margin-right: 12px; }
     .tab-btn {
-      padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22);
-      background: transparent; color: #cbd5e1;
-      font-size: 13px; font-weight: 500; cursor: pointer;
+      padding: 6px 12px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted);
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
     }
-    .tab-btn:hover { color: #ffffff; border-color: rgba(255,255,255,0.45); }
-    .tab-btn.active { background: #ffffff; color: #0f172a; border-color: #ffffff; font-weight: 700; }
-    .nav-group { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; }
+    .tab-btn:hover { color: var(--ink); background: var(--recessed); }
+    .tab-btn.active { background: var(--ink); color: var(--surface); font-weight: 600; }
+    .nav-group { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .kbd-hint { font-size: 12.5px; color: var(--muted); padding-right: 4px; white-space: nowrap; }
     .nav-btn {
-      padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.24);
-      background: rgba(255,255,255,0.08); color: #ffffff; font-family: var(--font-mono); font-size: 12.5px; cursor: pointer;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; cursor: pointer;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.18); }
+    .nav-btn:hover { background: var(--recessed); border-color: var(--border-strong); }
 
     /* Main Stage */
     .stage { max-width: 1360px; margin: 0 auto; padding: 22px 26px 92px; }
@@ -121,9 +125,9 @@
     .q-context { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
     .q-context strong { color: var(--ink); }
     .sim-btn {
-      padding: 8px 15px; border-radius: 7px; border: 0;
-      background: var(--ink); color: var(--surface); font-family: var(--font-mono);
-      font-size: 12.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+      padding: 8px 15px; border-radius: 8px; border: 1px solid var(--ink);
+      background: var(--ink); color: var(--surface);
+      font-size: 13px; font-weight: 500; cursor: pointer; flex-shrink: 0; white-space: nowrap;
     }
 
     /* Flat Architectural Split Columns (Zero Card-in-Card Nesting!) */
@@ -151,13 +155,12 @@
     .opt-sub { font-size: 13px; color: var(--muted); }
 
     .badge {
-      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      padding: 4px 10px; border-radius: 6px; letter-spacing: 0.02em;
-      white-space: nowrap; text-transform: uppercase;
+      font-size: 12.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 6px; white-space: nowrap;
     }
-    .badge-red   { background: var(--red-solid); color: var(--on-solid); }
-    .badge-amber { background: var(--amber-solid); color: var(--on-solid); }
-    .badge-green { background: var(--green-solid); color: var(--on-solid); }
+    .badge-red   { background: var(--recessed); color: var(--red); }
+    .badge-amber { background: var(--recessed); color: var(--amber); }
+    .badge-green { background: var(--ink); color: var(--surface); }
 
     .opt-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
     .opt-foot {
@@ -171,8 +174,7 @@
     .col { display: flex; flex-direction: column; gap: 9px; }
     .col-head {
       display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; color: var(--muted);
       padding: 0 2px 6px; border-bottom: 1px solid var(--border);
     }
     .wip-full { color: var(--red); }
@@ -196,13 +198,13 @@
 
     .spot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
     .spot-tag {
-      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.03em; padding: 2px 7px; border-radius: 4px; color: var(--on-solid);
+      font-size: 12px; font-weight: 600;
+      padding: 2px 0; color: var(--ink);
     }
-    .spot-red .spot-tag   { background: var(--red-solid); }
-    .spot-green .spot-tag { background: var(--green-solid); }
-    .spot-amber .spot-tag { background: var(--amber-solid); }
-    .spot-av { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); }
+    .spot-red .spot-tag   { color: var(--red); }
+    .spot-green .spot-tag { color: var(--green); }
+    .spot-amber .spot-tag { color: var(--amber); }
+    .spot-av { font-size: 12px; font-weight: 500; color: var(--muted); }
     .kcard.spot .kcard-title { font-size: 14px; font-weight: 700; color: var(--ink); }
     .kcard.spot .kcard-meta { color: var(--ink); }
 
@@ -277,6 +279,7 @@
       <button class="tab-btn" data-slide="2" type="button">3. Slack Alerts</button>
     </div>
     <div class="nav-group">
+      <span class="kbd-hint">← → keys</span>
       <button id="prevBtn" class="nav-btn" type="button">←</button>
       <span id="counter">1 / 3</span>
       <button id="nextBtn" class="nav-btn" type="button">→</button>

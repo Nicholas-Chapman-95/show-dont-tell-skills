@@ -3,195 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>With Text vs. With Visuals — Show Don't Tell Skills</title>
+  <title>Before vs. After — Text-Only /grill-me vs. Show Don't Tell Skills</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      --canvas: #f2f4f7;
+      --canvas: #f8f9fa;
       --surface: #ffffff;
-      --recessed: #e6ebf2;
-      --border: #cbd5e1;
-      --border-soft: #dce3ec;
-      --ink: #0f172a;
-      --muted: #475569;
-      --red: #b91c1c;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --green: #15803d;
-      --green-bg: #ecfdf5;
-      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --recessed: #eff1f4;
+      --ink: #111318;
+      --muted: #525866;
+      --border: #e2e5ea;
+      --border-strong: #c8cdd6;
+      --signal: #b91c1c;
+      --good: #15803d;
+      --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
+      --shadow-lift: 0 10px 26px rgba(17, 19, 24, 0.07), 0 1px 3px rgba(17, 19, 24, 0.04);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; background: var(--canvas); color: var(--ink);
-      font-family: var(--font-sans); font-size: 14.5px; line-height: 1.5;
+      font-family: var(--font); font-size: 14.5px; line-height: 1.5;
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--recessed); }
 
     .wrap {
-      max-width: 1320px; margin: 0 auto; padding: 28px 32px 32px;
-      display: flex; flex-direction: column; gap: 22px;
+      max-width: 1320px; margin: 0 auto; padding: 28px 34px 36px;
+      display: flex; flex-direction: column; gap: 24px;
     }
+    .kicker { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+    h1 { margin: 0; font-size: clamp(24px, 2.3vw, 30px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.18; }
+    .sub { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+    .sub strong { color: var(--ink); font-weight: 600; }
 
-    .question-line {
-      margin: 0; font-size: 16px; font-weight: 500; color: var(--muted); line-height: 1.4;
-    }
-    .question-line strong { color: var(--ink); font-weight: 700; }
-    code {
-      font-family: var(--font-mono); font-size: 0.9em;
-      padding: 1px 6px; border-radius: 5px; background: var(--recessed); color: var(--ink);
-    }
-
+    /* Quiet Architectural Two-Column Split */
     .split { display: grid; grid-template-columns: 0.92fr 1.2fr; gap: 32px; align-items: stretch; }
     @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
 
     .col-section { display: flex; flex-direction: column; gap: 16px; }
-
     .col-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-    .col-section.after .col-top { border-bottom-color: var(--green); }
-    .col-label {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: clamp(24px, 2.4vw, 30px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-    .col-section.after .col-label { color: var(--green); }
+    .col-section.after .col-top { border-bottom-color: var(--ink); }
+    .col-label { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; }
+    .col-note { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .col-section.after .col-note { color: var(--ink); font-weight: 600; }
 
-    /* LEFT: Dense prose wall only */
+    /* BEFORE: Wall-of-text chat */
+    .before-stack { display: flex; flex-direction: column; gap: 12px; flex: 1; }
     .chat-msg {
-      flex: 1;
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 20px 22px; font-size: 14.5px; line-height: 1.62; color: var(--muted);
-      box-shadow: var(--shadow-card);
+      padding: 16px 18px; font-size: 13.5px; line-height: 1.58; color: var(--muted);
+      box-shadow: var(--shadow-sm);
     }
-    .chat-msg strong { color: var(--ink); }
+    .chat-msg strong { color: var(--ink); font-weight: 600; }
+    .chat-who { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .chat-user {
+      align-self: flex-end; max-width: 82%;
+      background: var(--recessed); border-radius: 10px;
+      padding: 11px 15px; font-size: 13.5px; color: var(--ink);
+    }
+    .callout-bad {
+      margin-top: auto; padding: 14px 16px; border-radius: 10px;
+      background: var(--surface); border: 1.5px solid var(--signal);
+      font-size: 13.5px; color: var(--ink);
+    }
+    .callout-bad strong { color: var(--signal); font-weight: 600; }
 
-    /* RIGHT: Only the 2 sprint boards side by side */
-    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; }
+    /* AFTER: Quiet Monochrome A vs. B */
+    .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; }
     @media (max-width: 680px) { .ab-grid { grid-template-columns: 1fr; } }
 
     .ab-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 16px;
-      box-shadow: var(--shadow-card);
+      background: var(--recessed); border: 1px solid transparent; border-radius: 10px;
+      padding: 16px 16px; display: flex; flex-direction: column; gap: 14px;
     }
-    .ab-card.rec { border: 2px solid var(--green); }
-
+    .ab-card.rec {
+      background: var(--surface); border: 2px solid var(--ink);
+      box-shadow: var(--shadow-lift);
+    }
     .ab-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ab-id { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+    .ab-id { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; }
     .ltr {
-      width: 26px; height: 26px; border-radius: 6px; background: var(--ink); color: #ffffff;
-      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      width: 24px; height: 24px; border-radius: 6px; background: var(--surface); color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .ab-card.rec .ltr { background: var(--green); }
+    .ab-card.rec .ltr { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
-    .badge {
-      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      padding: 3px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap;
-    }
-    .badge-red   { background: var(--red); color: #ffffff; }
-    .badge-green { background: var(--green); color: #ffffff; }
+    .status-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .status-inline.is-signal { color: var(--signal); }
+    .status-inline.is-good { color: var(--good); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-signal { background: var(--signal); }
+    .dot-good { background: var(--good); }
 
-    .sprint-block { display: flex; flex-direction: column; gap: 7px; }
+    .sprint-block { display: flex; flex-direction: column; gap: 6px; }
     .sprint-label {
-      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
-      display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-soft); padding-bottom: 5px;
+      font-size: 12.5px; font-weight: 500; color: var(--muted);
+      display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 4px;
     }
     .empty-row {
-      padding: 12px 13px; border-radius: 7px; background: var(--recessed);
-      font-size: 13.5px; color: var(--muted);
+      padding: 10px 12px; border-radius: 7px; background: var(--surface);
+      font-size: 13px; color: var(--muted);
     }
     .ticket-row {
-      padding: 12px 13px; border-radius: 7px; font-size: 14px; font-weight: 700; color: var(--ink);
+      padding: 10px 12px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+      color: var(--ink); background: var(--surface);
     }
-    .ticket-amber { background: var(--amber-bg); }
-    .ticket-green { background: var(--green-bg); }
-    .ticket-sub { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; }
-    .ticket-done { text-decoration: line-through; color: var(--muted); font-weight: 600; }
+    .ab-card.rec .ticket-row { background: var(--recessed); }
+    .ticket-sub { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+    .ticket-done { text-decoration: line-through; color: var(--muted); font-weight: 500; }
 
-    .takeaway {
-      margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45;
+    .ab-foot {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); line-height: 1.44;
     }
-    .takeaway strong { color: var(--ink); }
+    .ab-foot strong { color: var(--ink); font-weight: 600; }
+
+    .reply-win {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 13.5px; color: var(--ink); box-shadow: var(--shadow-sm);
+    }
+
+    .col-foot {
+      padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted);
+    }
+    .col-foot strong { color: var(--ink); font-weight: 600; }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <p class="question-line"><strong>Question:</strong> At sprint closeout, what happens to an unfinished ticket (<code>#312</code>) that already merged 1 of 2 items?</p>
+    <header>
+      <div class="kicker">Same question · Two very different outcomes</div>
+      <h1>Why visual alignment beats text-only <code>/grill-me</code></h1>
+      <p class="sub"><strong>Decision:</strong> On Monday closeout, what happens to an unfinished ticket (<code>#312</code>) that already merged 1 of 2 items?</p>
+    </header>
 
     <section class="split">
+      <!-- BEFORE -->
       <article class="col-section before">
         <div class="col-top">
-          <h1 class="col-label">WITH TEXT</h1>
+          <span class="col-label">Before · Text-only /grill-me</span>
+          <span class="col-note">~135 words to parse</span>
         </div>
 
-        <div class="chat-msg">
-          When an <strong>In Progress</strong> ticket from the previous iteration already has a merged PR covering part of the acceptance criteria (for example, CSV invoice export shipped while PDF invoice export remains), should the sprint closeout script <strong>(A)</strong> roll the existing issue forward into the active iteration so PR links, discussion threads, and checkboxes remain consolidated on one GitHub issue, or <strong>(B)</strong> mark the original issue as Done in the previous iteration to preserve sprint-level delivery records and open a new linked child issue (Part 2) scoped solely to the remaining work under the parent delivery project? Keep in mind the trade-offs between issue churn, 1-iteration scoping discipline, and board accuracy across iterations.
+        <div class="before-stack">
+          <div class="chat-msg">
+            <div class="chat-who">AI Agent · Question 3 of 7</div>
+            When an <strong>In Progress</strong> ticket from the previous iteration already has a merged PR covering part of the acceptance criteria (for example, named sharing shipped while domain sharing remains), should Monday's closeout script <strong>(A)</strong> roll the existing issue forward into the active iteration so PR links, discussion threads, and checkboxes remain consolidated on one GitHub issue, or <strong>(B)</strong> mark the original issue as Done in the previous iteration to preserve sprint-level delivery records and open a new linked child issue (Part 2) scoped solely to the remaining work under the parent delivery project? Keep in mind the trade-offs between issue churn, 1-iteration scoping discipline, and board accuracy across iterations.
+          </div>
+
+          <div class="chat-user">
+            <div class="chat-who">You (after skimming)</div>
+            uhh yeah option A sounds fine?
+          </div>
+
+          <div class="callout-bad">
+            <strong>What went wrong:</strong> Holding two sprint boards in your head across dense prose led to rubber-stamping — you missed that rolling <code>#312</code> forward wipes out proof that named sharing shipped last week.
+          </div>
         </div>
 
-        <p class="takeaway">Easy to skim and miss that rolling <code>#312</code> forward wipes out proof that Part 1 shipped last week.</p>
+        <div class="col-foot">
+          <span><strong>Result:</strong> Wall-of-text fatigue</span>
+          <span>Mental simulation required</span>
+        </div>
       </article>
 
+      <!-- AFTER -->
       <article class="col-section after">
         <div class="col-top">
-          <h2 class="col-label">WITH VISUALS</h2>
+          <span class="col-label">After · Show Don't Tell Skills</span>
+          <span class="col-note">Spot it in 2 seconds</span>
         </div>
 
         <div class="ab-grid">
           <div class="ab-card">
             <div class="ab-head">
-              <div class="ab-id"><span class="ltr">A</span>Roll Over</div>
-              <span class="badge badge-red">0 Done</span>
+              <div class="ab-id"><span class="ltr">A</span>Roll over same issue</div>
+              <span class="status-inline is-signal"><span class="dot dot-signal"></span>Hides win</span>
             </div>
             <div class="sprint-block">
-              <div class="sprint-label"><span>Last Sprint</span><span style="color:var(--red);">0 Done</span></div>
-              <div class="empty-row">#312 removed — shipped work disappears.</div>
+              <div class="sprint-label"><span>Last sprint</span><span style="color:var(--signal);font-weight:600;">0 done</span></div>
+              <div class="empty-row">#312 removed — nothing shown as shipped here.</div>
             </div>
             <div class="sprint-block">
-              <div class="sprint-label"><span>New Sprint</span><span style="color:var(--amber);">Rolled over</span></div>
-              <div class="ticket-row ticket-amber">
-                #312 Invoice export
-                <div class="ticket-sub">✓ CSV shipped · ○ PDF left</div>
+              <div class="sprint-label"><span>New sprint</span><span>Rolled over</span></div>
+              <div class="ticket-row">
+                #312 Dashboard sharing
+                <div class="ticket-sub">✓ Named shipped · ○ Domain left</div>
               </div>
             </div>
+            <div class="ab-foot"><strong>Problem:</strong> Last sprint looks empty; 1-week scope stretches.</div>
           </div>
 
           <div class="ab-card rec">
             <div class="ab-head">
-              <div class="ab-id"><span class="ltr">B</span>Split Part 1 + 2</div>
-              <span class="badge badge-green">1 Done</span>
+              <div class="ab-id"><span class="ltr">B</span>Split Part 1 + Part 2</div>
+              <span class="status-inline is-good"><span class="dot dot-good"></span>Recommended</span>
             </div>
             <div class="sprint-block">
-              <div class="sprint-label"><span>Last Sprint</span><span style="color:var(--green);">1 Done</span></div>
-              <div class="ticket-row ticket-green">
-                <span class="ticket-done">#312 Invoice export (Part 1)</span>
-                <div class="ticket-sub">CSV export recorded</div>
+              <div class="sprint-label"><span>Last sprint</span><span style="color:var(--good);font-weight:600;">1 done</span></div>
+              <div class="ticket-row">
+                <span class="ticket-done">#312 Dashboard sharing (Part 1)</span>
+                <div class="ticket-sub">Shipped work recorded cleanly</div>
               </div>
             </div>
             <div class="sprint-block">
-              <div class="sprint-label"><span>New Sprint</span><span style="color:var(--green);">Fresh scope</span></div>
-              <div class="ticket-row ticket-green">
-                #319 Invoice export (Part 2)
-                <div class="ticket-sub">○ PDF export only</div>
+              <div class="sprint-label"><span>New sprint</span><span style="color:var(--ink);font-weight:600;">Fresh scope</span></div>
+              <div class="ticket-row">
+                #319 Dashboard sharing (Part 2)
+                <div class="ticket-sub">○ Domain sharing only · 1-week scoped</div>
               </div>
             </div>
+            <div class="ab-foot"><strong>Why suggested:</strong> Preserves what shipped &amp; keeps new sprint clean.</div>
           </div>
         </div>
 
-        <p class="takeaway"><strong>Your eye spots the difference in 2 seconds:</strong> Option A erases last week's win; Option B keeps it.</p>
+        <div class="reply-win">
+          <span><strong>You (2 seconds later):</strong> "Option B — obviously, I want last week's shipped work visible."</span>
+          <span class="status-inline is-good"><span class="dot dot-good"></span>Aligned</span>
+        </div>
+
+        <div class="col-foot">
+          <span><strong>Result:</strong> Eyes spot the difference instantly</span>
+          <span>Zero mental gymnastics</span>
+        </div>
       </article>
     </section>
   </main>
