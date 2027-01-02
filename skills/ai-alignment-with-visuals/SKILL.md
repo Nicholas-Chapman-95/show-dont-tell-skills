@@ -13,7 +13,7 @@ description: >-
 **Goal:** Align with the user before writing code in **3 plain steps**:
 
 1. **Agree on the goal (`vision-simulator-with-visuals`)** — Confirm the **intended outcome** first (distinct from the latest project milestone or workflow), then show the **end result in use** (`01-vision/vision.html`) so the user can say *"yes, that's what I want to see and decide"* before exploring how the work flows.
-2. **Iron out the details (`grill-with-visuals`)** — Work through execution trade-offs, workflows, and edge cases one at a time: simple numbers/yes-no questions stay in 2 lines of plain chat; visual or tricky trade-offs show up side by side (`02-grill/index.html`), with every answer logged in `02-grill/DECISIONS.md`.
+2. **Iron out the details (`grill-with-visuals`)** — Work through execution trade-offs, workflows, and edge cases one at a time using the 3-tier ladder: 2-line plain chat (`(chat)`) for numbers/yes-no, inline code-shape sketches or shape-matched `diff`s (`(chat-sketch)`) for code/refactor structure, or side-by-side HTML visuals (`02-grill/index.html`) for real surfaces, rows, and traces — all logged in `02-grill/DECISIONS.md`.
 3. **Present the summary + spec (`alignment-overview-with-visuals`)** — Wrap up with one clear, standalone visual walkthrough (`03-overview/overview.html`) of the agreed outcome and spec to execute against.
 
 *(Verify all three sibling skills are installed; if any are missing, ask the user to install the bundle with `npx skills add Nicholas-Chapman-95/show-dont-tell-skills`.)*
@@ -63,4 +63,4 @@ docs/visual-spec/<slug>/
 
 - **One live browser tab (`http://127.0.0.1:8765/`):** Start `serve.py` once in the background and share **`http://127.0.0.1:8765/`**. When moving to the next step, run `--init-only --activate` so `CONTEXT.md` switches `/` automatically — never make the user juggle multiple tabs.
 - **Plain commentary & keyboard navigation:** Keep user-facing visuals completely free of internal jargon (no *"on disk"*, *"ICM"*, *"policy fork"*, or *"Walk Test"* in UI text), pair every step with crisp plain-English commentary, and support `← / →` keyboard arrows throughout.
-- **2-part quality gate:** Run `scripts/serve.py <file> --check` (`0` findings) **and visually inspect the rendered `1400×820` screenshot** before sharing, confirming someone with zero chat history can open the finished folder and understand the outcome and spec immediately.
+- **2-part quality gate:** Follow `DESIGN.md` (`scripts/serve.py <file> --check` with `0` findings + visual inspection at `1400×820` and split-screen `~720px`), confirming someone with zero chat history can open the finished folder and understand the outcome and spec immediately.

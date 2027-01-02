@@ -19,6 +19,7 @@ An `overview.html` walkthrough is for a **cold-start reader** (teammate, reviewe
 - **Schemas, RBAC matrices, compatibility tables:** `.tbl` with `tr.recessed` for unchanged rows and `tr.spot-g` / `tr.spot-r` for critical invariants.
 - **Step-by-step protocol / rollout traces:** `.trace-list` + `.trace-row` (`.trace-green`, `.trace-amber`, `.trace-red`, `.recessed`).
 - **Contract / config key-value summaries:** `.kv-list` + `.kv-row` (`.kv-key`, `.kv-val`) inside a single `.stage-card`.
+- **Code shape & architecture diffs:** `.code-block` with `.diff-line` (`.diff-add`, `.diff-del`) for shallow file trees, component trees, call trees, or before/after refactor shapes when documenting codebases.
 - **Interactive causal motion (strongly recommended on flow & failure chapters):** Pair a `▶ Play` button and clickable step chips with a moving token/record pill carrying a stable `view-transition-name` inside `SDT.transition()` so readers watch requests, tickets, or failures move across stations instead of reading static prose tables.
 - **Plain-English mental model first:** Introduce unfamiliar concepts in everyday words first (e.g. *"10-minute Pass + one-time Replacement Ticket"*) before showing the underlying wire/DB names (`JWT`, `HttpOnly cookie`, `SHA-256`).
 
@@ -27,4 +28,4 @@ An `overview.html` walkthrough is for a **cold-start reader** (teammate, reviewe
 - Could a non-specialist teammate understand **what happens and why** in 3 minutes — without googling acronyms or reading walls of static key-value boxes?
 - Do at least the core flow and failure-mode chapters let the reader **play or trigger** a state change with smooth View Transitions?
 - Are settled rules from `DECISIONS.md` (including `(chat)` policy rules) woven naturally into the chapters where they apply?
-- Does `scripts/serve.py <session-dir>/overview.html --check` pass with **0 findings**, and does every chapter fit cleanly above the fold at `1400×820`?
+- Does `scripts/serve.py <session-dir>/overview.html --check` pass with **0 findings**, and does every chapter read cleanly at both full desktop (`1400×820`) and split-screen (`~720px`) widths?

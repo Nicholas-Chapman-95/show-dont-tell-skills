@@ -43,7 +43,7 @@ Every step must be effortlessly readable by a cold-start viewer stepping through
 ## 4. Quiet Monochrome + Guided Progressive Reveal
 
 1. **Progressive disclosure beats dumping everything at once:** Keep each screen uncluttered (ideally `≤ 8` primary items on a map/board) and add data layers step by step (`Structure → Signal → Gap → Interactive Scope`) instead of showing every filter, KPI, and drawer on frame 1.
-2. **Restrained colour lets ambitious visuals shine:** Stay 95% monochrome (`#FFFFFF` + `#F8F9FA` + `#EFF1F4` + `#111318`) with **one** restrained accent hue (`--accent`) reserved strictly for the focal insight — freeing you to build rich inline SVG flows, matrices, and live product surfaces without visual chaos.
+2. **Restrained colour lets ambitious visuals shine:** Follow [DESIGN.md](DESIGN.md) (95% calm monochrome + one restrained `--accent` reserved for the focal insight) so rich inline SVG flows, matrices, and live product surfaces shine without visual chaos.
 3. **Keyboard arrows always work:** Every multi-step vision, grill deck, and overview binds `ArrowLeft` / `ArrowRight` and displays a quiet `← →` hint next to navigation controls.
 
 ---

@@ -137,6 +137,11 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-spot);
     }
+    /* Scoped frame for mirroring an existing product's real UI tokens/components inside the quiet studio shell */
+    .product-surface {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-spot);
+    }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: stretch; }
@@ -242,6 +247,17 @@
     .trace-actor { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink); }
     .trace-msg   { color: var(--ink); }
 
+    /* Code-Shape & Shape-Matched Diff Primitives (No thick left stripes) */
+    .code-block {
+      margin: 0; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+      overflow-x: auto; color: var(--ink);
+    }
+    .diff-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .diff-add  { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .diff-del  { background: var(--red-bg); color: var(--red); }
+
     /* Quiet Single-Line Bottom Note Bar */
     .feedback-dock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -261,6 +277,20 @@
       font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
     }
     .save-status { font-size: 12.5px; color: var(--muted); min-width: 64px; text-align: right; }
+
+    /* Split-Screen Ergonomics (~720px tiled beside IDE/chat) */
+    @media (max-width: 860px) {
+      .topbar { padding: 10px 16px; }
+      #deck { padding: 18px 16px 84px; }
+      .feedback-dock { padding: 9px 16px; }
+      .stage-card { padding: 15px 16px; }
+    }
+    @media (max-width: 640px) {
+      .kbd-hint { display: none; }
+      .board { grid-template-columns: 1fr; }
+      .trace-row { grid-template-columns: auto 1fr; gap: 4px 10px; }
+      .trace-msg { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>

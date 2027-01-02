@@ -295,6 +295,44 @@ class TestVisualAlignmentSkills(unittest.TestCase):
         self.assertIn("end result in use", (REPO_ROOT / "shared" / "serve.py").read_text(encoding="utf-8").lower())
         self.assertIn("end result in use", vision_tpl)
 
+    def test_three_tier_ladder_product_surface_and_split_screen_upgrades(self) -> None:
+        grill_skill = (GRILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        visual_choices = (GRILL_DIR / "references" / "visual-choices.md").read_text(encoding="utf-8")
+        decisions_tpl = (GRILL_DIR / "templates" / "DECISIONS.md").read_text(encoding="utf-8")
+        design_md = (REPO_ROOT / "shared" / "DESIGN.md").read_text(encoding="utf-8")
+        vision_tpl = (VISION_DIR / "templates" / "vision.html").read_text(encoding="utf-8")
+        deck_tpl = (GRILL_DIR / "templates" / "deck.html").read_text(encoding="utf-8")
+        overview_tpl = (OVERVIEW_DIR / "templates" / "overview.html").read_text(encoding="utf-8")
+
+        for label, text in (
+            ("grill SKILL.md", grill_skill),
+            ("visual-choices.md", visual_choices),
+            ("DECISIONS.md template", decisions_tpl),
+        ):
+            self.assertIn("chat-sketch", text, f"{label} must document (chat-sketch)")
+        self.assertIn("shape-matched", grill_skill.lower())
+        self.assertIn("whole-block rule", visual_choices.lower())
+
+        for label, text in (
+            ("shared/DESIGN.md", design_md),
+            ("vision.html", vision_tpl),
+            ("deck.html", deck_tpl),
+        ):
+            self.assertIn(".product-surface", text, f"{label} must include .product-surface")
+
+        for label, text in (("deck.html", deck_tpl), ("overview.html", overview_tpl)):
+            for cls in (".code-block", ".diff-add", ".diff-del"):
+                self.assertIn(cls, text, f"{label} must include {cls}")
+
+        for label, text in (
+            ("vision.html", vision_tpl),
+            ("deck.html", deck_tpl),
+            ("overview.html", overview_tpl),
+        ):
+            self.assertIn("@media (max-width: 860px)", text, f"{label} must include split-screen breakpoint")
+            self.assertIn("@media (max-width: 640px)", text, f"{label} must include narrow split-screen breakpoint")
+        self.assertIn("flex-direction: row", overview_tpl)
+
     def test_anti_slop_gate_passes_all_examples_and_templates_in_rendered_mode(self) -> None:
         serve = _load_module("visual_serve_check", GRILL_DIR / "scripts" / "serve.py")
         for target in (

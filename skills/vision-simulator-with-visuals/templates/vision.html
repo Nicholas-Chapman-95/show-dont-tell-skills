@@ -160,6 +160,12 @@
     .actor.spotlight { border: 1.5px solid var(--accent-border); box-shadow: var(--shadow-spot); }
     .actor.selected { border: 2px solid var(--ink); box-shadow: var(--shadow-spot); }
     .actor.recessed { background: var(--recessed); border-color: transparent; box-shadow: none; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    /* Scoped frame for mirroring an existing product's real UI tokens/components inside the quiet studio shell */
+    .product-surface {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm);
+    }
 
     /* Single Calm Takeaway Strip Below the Visual */
     .takeaway {
@@ -169,6 +175,19 @@
     .takeaway-copy { max-width: 68ch; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
     .takeaway-copy strong { color: var(--ink); font-weight: 600; }
     .takeaway-meta { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+    /* Split-Screen Ergonomics (~720px tiled beside IDE/chat) */
+    @media (max-width: 860px) {
+      .topbar { padding: 10px 16px; }
+      .shell { padding: 20px 16px 36px; gap: 18px; }
+      .guide-head { gap: 12px; }
+      .actor { padding: 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kbd-hint { display: none; }
+      .step-tab { padding: 5px 9px; }
+    }
   </style>
 </head>
 <body>

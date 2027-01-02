@@ -22,8 +22,8 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
 1. **Storyboard first + Scene Setup in Chapter 1.**
    - Write the chapter table (`Chapter | Message | Spotlight | Visual | Motion`) in `<session-dir>/STORYBOARD.md` before building `overview.html`.
    - **Chapter 1 (`Set the scene`)** must ground a cold-start reader in the **Situation**, **Problem**, **Goal**, and zoomed-out system map before showing schemas or lifecycles.
-2. **Quiet Studio language + crystal-clear commentary + `← / →` keyboard arrows.**
-   - Use `templates/overview.html` (light unified topbar with `← → keys` hint, single `IBM Plex Sans` font, 95% calm monochrome + 1 restrained accent, and crisp chapter commentary). Be visually ambitious where helpful (inline SVG system maps, interactive state matrices, animated flows) while keeping every screen uncluttered.
+2. **Follow the shared studio system (`templates/overview.html`).**
+   - Apply [references/STORYBOARD.md](references/STORYBOARD.md) and [references/DESIGN.md](references/DESIGN.md) for quiet typography, colour restraint, plain-English chapter commentary, and `← / →` keyboard navigation. Be visually ambitious where helpful (inline SVG system maps, interactive state matrices, animated flows) while keeping every screen uncluttered.
 3. **Animate how the system moves — don't build 6 static tables.**
    - On lifecycle and failure-mode chapters, include an interactive `▶ Play` or state-change trigger wrapped in `SDT.transition()` with persistent actors (`view-transition-name`) so a cold-start reader literally watches requests, roles, or phases move.
 4. **Domain-adaptive chapters (5–6 crisp chapters).**
@@ -59,9 +59,9 @@ Share **`http://127.0.0.1:8765/`** (the single live session URL).
 ### 3. Build, Gate-Check & Run Cold-Start Visual Review
 
 - Keep every chapter `data-kind="locked"` with a short plain-English `data-title` and crystal-clear commentary navigable via `← / →` keyboard arrows.
-- Run the mandatory anti-slop gate (pass `--offline` in airgapped sandboxes):
+- Run the 2-part quality gate from [references/DESIGN.md](references/DESIGN.md) (pass `--offline` in airgapped sandboxes):
   ```bash
   python3 <this-skill-dir>/scripts/serve.py <session-dir>/03-overview/overview.html --check
   ```
   Fix every finding until exit `0`.
-- **Visually inspect at `1400×820` and run a cold-start review:** open `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` as a first-time reader — confirm zero visual overlaps or crowding, 100% offline `file://` rendering, and zero open ambiguities.
+- **Cold-start visual review (`1400×820` + split-screen `~720px`):** open `CONTEXT.md`, `02-grill/DECISIONS.md`, and `03-overview/overview.html` as a first-time reader — confirm zero visual overlaps, readable split-screen chapter wrapping, 100% offline `file://` rendering, and zero open ambiguities.

@@ -16,7 +16,7 @@ _In progress..._
 
 ## Agreed Decisions
 
-<!-- Add one short bullet per settled decision — both visual slides (#slide-id) AND plain-chat questions (chat). -->
+<!-- Add one short bullet per settled decision — visual slides (#slide-id), inline code-shape sketches (chat-sketch), AND plain-chat questions (chat). -->
 
 _No decisions locked in yet._
 

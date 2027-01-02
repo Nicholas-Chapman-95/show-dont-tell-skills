@@ -14,6 +14,7 @@
    - Use a **light, unified studio canvas**: crisp `#FFFFFF` top bar with a `1px` bottom hairline, airy `#F8F9FA` canvas, pure `#FFFFFF` lifted cards, quiet `#EFF1F4` receded surfaces, charcoal `#111318` ink, and `#525866` secondary ink (`≥ 6.5:1` WCAG AA contrast).
    - **Ban multi-colour rainbow layouts:** never paint cards with pink/yellow/blue/green pastel fills or shout with solid-colour pills on every box.
    - Reserve **one restrained signal accent** (`--accent: #b91c1c` for gaps/risks, or `#15803d` for a single recommended choice) as a small `7px` status dot, crisp hairline border, or focal number — everything else stays serene charcoal monochrome.
+   - **Embedded Real-Product Surfaces (`.product-surface`):** Keep the outer studio frame, top bar, commentary, diagrams, and comparison headers in Quiet Studio Monochrome. When simulating or comparing UI inside an existing product from the repo, an embedded `.product-surface` frame in `vision.html` or `deck.html` may mirror that product's real palette, spacing, and components (using real labels/data) — while still passing `--check` legibility and anti-slop guardrails (no banned fonts, `>= 12px` text, no thick side-tabs).
 3. **Guided Progressive Reveal + Ultra-Clear Commentary + Keyboard Arrows (`← →`):**
    - Never dump a crowded 12-card dashboard onto frame 1, and never block frame 1 with a text-only `Situation / Stakes / Goal` brief card.
    - Open directly on the **real artifact** and reveal **one layer per step** across 3–4 calm steps (`Structure → Overlay Signal → Expose Gap → Interactive Decision`).
@@ -65,6 +66,7 @@ Every starter template (`vision.html`, `deck.html`, `overview.html`) defines the
 | **Experiential / UI** *(dashboards, editors, pricing/RBAC screens, workspaces)* | **Live Interactive Product Surface** | Core outcome screen → Trigger key action → Inspect state change |
 | **Temporal / Lifecycle** *(auth rotation, weekly rhythm, downgrade, DB migration)* | **Playable Timeline / Trace (`▶ Play` + `← →`)** | Steady state → Trigger event → Fault / edge case → Recovery |
 | **Decision / Trade-Off** *(A vs. B structural forks)* | **Flat Side-by-Side Comparison (`deck.html`)** | Shared starting strip once above → Quiet monochrome Option A vs. Option B |
+| **Code / Architecture Shape** *(file trees, component trees, call trees, control flow)* | **Inline chat sketch / shape-matched `diff` first; `.code-block` + `.diff-add`/`.diff-del` in HTML only when side-by-side comparison is needed** | Show a `diff` when the surrounding shape exists; show the whole block when mostly new |
 
 ---
 
@@ -77,5 +79,5 @@ Before presenting any HTML visual to the user:
    python3 <skill-dir>/scripts/serve.py <path-to-html-or-dir> --check
    ```
    *(Runs static checks + rendered `impeccable detect --viewport 1400x820` on `file://`; pass `--offline` in airgapped sandboxes.)*
-2. **Visual self-inspection (`1400×820`):**
-   Render or open the page and inspect it with your own eyes — catch anything automated linters miss (overlapping SVG labels, awkward line wraps, redundant repeated labels, crowded cards, or unclear commentary) before sharing the URL.
+2. **Visual self-inspection (`1400×820` + split-screen `~720px`):**
+   Render or open the page and inspect it at both full desktop (`1400×820`) and split-screen width (`~720px`, when tiled beside an IDE or chat window) — catch anything automated linters miss (overlapping SVG labels, awkward line wraps, redundant repeated labels, crowded cards, crushed rows, or unclear commentary) before sharing the URL.

@@ -30,10 +30,9 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
    - **Outcome-first check:** Ask yourself *"could someone agree with every screen here and still disagree about what we are building?"* If yes, pull back from the workflow and show the finished outcome first.
    - **Show the full decision frame, not only observed inputs:** For maps, baselines, coverage, or prioritization views, surface meaningful gaps even when observed requests or activity are zero so the user can see what is missing, not just what already showed up.
    - Plan 3–5 beats in a 4-column table: `Step | 1. Message | 2. Spotlight (1 Focus Only) | 3. Visual | 4. Motion`.
-3. **Use Guided Progressive Reveal with crystal-clear commentary and keyboard arrows (`← / →`).**
-   - Open directly on the **real artifact** (never block Step 1 with a text-only `Situation / Stakes / Goal` brief card), and reveal **one layer at a time** across 3–4 spacious steps (`Structure → Overlay Signal → Expose Gap → Interactive Decision`) so the screen never feels crowded.
-   - Give every step **ultra-clear commentary**: a plain-English headline (`≤ 14 words`), 1 crisp sentence explaining what you are looking at, and a calm takeaway/question below the visual — always navigable via **`←` / `→` keyboard arrows** (with a quiet `← → keys` hint in the top bar).
-   - Keep the visual language **quiet and unified** (`IBM Plex Sans` with `tabular-nums`, light `#FFFFFF` topbar + `#F8F9FA` canvas, 95% calm monochrome + strictly **one** restrained accent hue — zero 5-colour pastel fills, zero orange debug outlines, and zero monospace UI badge clutter).
+3. **Use Guided Progressive Reveal on the real artifact.**
+   - Open directly on the **real artifact** (never block Step 1 with a text-only `Situation / Stakes / Goal` brief card) and reveal **one layer at a time** across 3–4 steps (`Structure → Overlay Signal → Expose Gap → Interactive Decision`).
+   - Follow [references/STORYBOARD.md](references/STORYBOARD.md) and [references/DESIGN.md](references/DESIGN.md) for commentary limits, quiet studio typography/palette, `← / →` keyboard navigation, and optional `.product-surface` framing.
 4. **Be visually ambitious when the situation calls for it — match the artifact to the problem shape:**
    - **Spatial Map / Coverage Matrix** *(shared business map, coverage baseline, dependency graph)*: Full-width visual map or inline SVG diagram with proportional encodings and interactive lenses showing what someone can see or decide — including zero-activity blind spots.
    - **Live Product Surface** *(billing, RBAC, checkout, dashboard)*: Realistic interactive UI where controls mutate state directly.
@@ -42,7 +41,7 @@ Resolve `references/`, `templates/`, and `scripts/` paths relative to this `SKIL
 5. **One meaningful motion per beat + live interactivity.**
    - Keep persistent actors on stage with stable `view-transition-name` values so `SDT.transition()` glides cleanly between beats, plus at least 2 interactive clicks beyond `▶ Play` and `← / →`.
 6. **Pass the 2-part quality gate before sharing.**
-   - Start from `templates/vision.html`, run `scripts/serve.py <session-dir>/01-vision/vision.html --check` (`0` findings), **and visually inspect the rendered `1400×820` screenshot** to catch anything linters miss (SVG overlaps, wrapped footers, crowding, or unclear commentary).
+   - Start from `templates/vision.html`, run `scripts/serve.py <session-dir>/01-vision/vision.html --check` (`0` findings), and visually inspect desktop (`1400×820`) + split-screen (`~720px`) views per [references/DESIGN.md](references/DESIGN.md).
 
 ---
 

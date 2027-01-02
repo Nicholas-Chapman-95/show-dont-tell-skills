@@ -8,14 +8,14 @@ Each skill in this folder is a flat, **100% self-contained** directory (`skills/
 |---|---|---|---|
 | **[`ai-alignment-with-visuals`](ai-alignment-with-visuals/SKILL.md)** | **Coordinator** | Full 3-step alignment from fuzzy goal to build-ready spec on one browser tab | Orchestrates Goal → Details → Summary |
 | **[`vision-simulator-with-visuals`](vision-simulator-with-visuals/SKILL.md)** | **1 · Agree on the Goal** | Confirm the intended outcome and show the end result in use before exploring workflows, tools, or edge cases | `01-vision/vision.html` |
-| **[`grill-with-visuals`](grill-with-visuals/SKILL.md)** | **2 · Iron Out the Details** | Settle execution trade-offs one at a time (side-by-side visuals or 2-line chat) | `02-grill/{index.html, DECISIONS.md}` |
+| **[`grill-with-visuals`](grill-with-visuals/SKILL.md)** | **2 · Iron Out the Details** | Settle execution trade-offs one at a time via the 3-tier ladder (2-line chat, inline code-shape sketch/diff, or side-by-side HTML) | `02-grill/{index.html, DECISIONS.md}` |
 | **[`alignment-overview-with-visuals`](alignment-overview-with-visuals/SKILL.md)** | **3 · Share the Spec** | Present one clear visual summary of the outcome and spec to build against | `03-overview/overview.html` |
 
 ## Shared Specs (Synced Across All Visual Skills)
 
 All visual skills vendor synced copies from `shared/` (verified via `python3 scripts/sync_skills.py --check`):
 - **[`STORYBOARD.md`](STORYBOARD.md)** — Sketch the story before HTML (`Message | Spotlight | Visual | Motion`), contextual scene setup, plain human language, One-Spotlight Law, and organized session folders.
-- **[`DESIGN.md`](DESIGN.md)** — Architectural Studio Light palette (`#F2F4F7` cool slate canvas, `#FFFFFF` cards, `#E6EBF2` recessed context with `≥ 6:1` `#475569` text, `#0F172A` slim topbar, `IBM Plex Sans` + `IBM Plex Mono`), calm 2-zone shell, zero external JS frameworks, and anti-slop guardrails.
+- **[`DESIGN.md`](DESIGN.md)** — Quiet Studio Monochrome palette (`#F8F9FA` canvas, `#FFFFFF` cards & light top bar, `#EFF1F4` recessed surfaces, `#111318` ink, `#525866` muted text, `IBM Plex Sans` + `tabular-nums`), optional `.product-surface` real-app frames, split-screen ergonomics, zero external JS frameworks, and anti-slop guardrails.
 - **[`MOTION.md`](MOTION.md)** — Native View Transitions API (`SDT.transition` + globally unique `view-transition-name`), persistent stage actors (1 clear motion per beat), and `prefers-reduced-motion` support.
 
 ## How They Connect (One Browser Tab: `http://127.0.0.1:8765/`)
